@@ -59,10 +59,42 @@ export class InventoryService {
     const prisma = getPrismaClient();
     if (prisma) {
       try {
-        const rows = await prisma.householdInventory.findMany({
+        let rows = await prisma.householdInventory.findMany({
           where: { householdId },
           orderBy: { itemName: "asc" },
         });
+
+        // Seed initial staples if database is freshly initialized
+        if (rows.length === 0) {
+          const defaults = [
+            { name: "Milk (Doodh)", cat: "Dairy", brand: "Amul Taaza", qty: "1 Litre" },
+            { name: "Bread", cat: "Bakery", brand: "Harvest Gold", qty: "1 Packet" },
+            { name: "Atta (Wheat Flour)", cat: "Grains", brand: "Aashirvaad Shudh Chakki", qty: "5 kg" },
+            { name: "Tea (Chai Patti)", cat: "Beverages", brand: "Taj Mahal", qty: "500g" },
+            { name: "Sugar (Cheeni)", cat: "Pantry", brand: "Madhur Pure", qty: "1 kg" },
+            { name: "Paracetamol 650", cat: "Medicines", brand: "Dolo 650", qty: "1 Strip" },
+          ];
+
+          for (const d of defaults) {
+            await prisma.householdInventory.create({
+              data: {
+                householdId,
+                itemName: d.name,
+                normalizedName: d.name.toLowerCase(),
+                category: d.cat,
+                preferredBrand: d.brand,
+                quantity: d.qty,
+                status: "IN_STOCK",
+              },
+            });
+          }
+
+          rows = await prisma.householdInventory.findMany({
+            where: { householdId },
+            orderBy: { itemName: "asc" },
+          });
+        }
+
         return rows as unknown as InventoryItem[];
       } catch (err) {
         logger.error({ err }, "Prisma list inventory failed, falling back to memory store");

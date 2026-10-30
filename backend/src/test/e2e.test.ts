@@ -12,7 +12,7 @@ async function runTests() {
     // 1. Health Check
     console.log("👉 Test 1: Healthcheck");
     const healthRes = await fetch(`${baseUrl}/healthz`);
-    const healthJson = await healthRes.json();
+    const healthJson = (await healthRes.json()) as any;
     console.assert(healthRes.status === 200, "Healthcheck should be 200");
     console.log("   ✅ Healthcheck status:", healthJson.status);
 
@@ -30,7 +30,7 @@ async function runTests() {
       }),
     });
 
-    const voiceJson = await voiceRes.json();
+    const voiceJson = (await voiceRes.json()) as any;
     console.assert(voiceRes.status === 200, "Voice response should be 200");
     console.log("   ✅ Spoken Response:", voiceJson.data.spokenResponse);
     console.log("   ✅ Action Required:", voiceJson.data.actionRequired);
@@ -49,7 +49,7 @@ async function runTests() {
         utterance: "Beta doodh khatam ho gaya hai",
       }),
     });
-    const dupJson = await duplicateRes.json();
+    const dupJson = (await duplicateRes.json()) as any;
     console.assert(duplicateRes.status === 200, "Duplicate request handled");
     console.log("   ✅ Duplicate successfully intercepted and returned existing response.");
 
@@ -69,7 +69,7 @@ async function runTests() {
         totalAmount: voiceJson.data.cart.grandTotal,
       }),
     });
-    const orderJson = await orderRes.json();
+    const orderJson = (await orderRes.json()) as any;
     console.assert(orderRes.status === 200, "Order should be confirmed");
     console.log("   ✅ Order Status:", orderJson.status);
     console.log("   ✅ Confirmation Voice Response:", orderJson.spokenResponse);
@@ -90,7 +90,7 @@ async function runTests() {
         totalAmount: 1500,
       }),
     });
-    const bigOrderJson = await bigOrderRes.json();
+    const bigOrderJson = (await bigOrderRes.json()) as any;
     console.assert(bigOrderJson.status === "REQUIRES_CAREGIVER_APPROVAL", "Should require approval");
     console.log("   ✅ Safety Gate Triggered:", bigOrderJson.status);
     console.log("   ✅ Caregiver Voice Alert:", bigOrderJson.spokenResponse);

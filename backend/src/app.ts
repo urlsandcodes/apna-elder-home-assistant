@@ -11,11 +11,17 @@ import { inventoryRouter } from "./routes/inventory.js";
 import { ordersRouter } from "./routes/orders.js";
 import { healthRouter } from "./routes/health.js";
 
+import path from "path";
+
 export function createApp(): Express {
   const app = express();
 
-  // Security Headers
-  app.use(helmet());
+  // Security Headers (relaxed CSP in development for playground UI)
+  app.use(
+    helmet({
+      contentSecurityPolicy: env.NODE_ENV === "production" ? undefined : false,
+    })
+  );
 
   // CORS
   app.use(
@@ -40,6 +46,9 @@ export function createApp(): Express {
 
   // Global Rate Limiting
   app.use(globalRateLimiter);
+
+  // Serve Interactive Test Playground
+  app.use(express.static(path.join(process.cwd(), "public")));
 
   // Health check routes (unversioned for k8s/monitoring)
   app.use("/", healthRouter);

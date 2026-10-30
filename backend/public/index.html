@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Serene Bell - Voice Assistant Server Playground</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .pulse-ring {
+      animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4 md:p-8 font-sans">
+  <div class="max-w-5xl mx-auto space-y-8">
+    
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row items-start md:items-center justify-between pb-6 border-b border-slate-800 gap-4">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🔔</span>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Serene Bell Server Playground</h1>
+        </div>
+        <p class="text-slate-400 mt-1">Live Voice Testing & Supabase Inventory Sync</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="db-status-badge" class="px-3 py-1 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          Checking Supabase...
+        </span>
+        <button onclick="refreshData()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">
+          🔄 Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid: Voice Interaction + Visual Card -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Left: Big Voice Controller (Elder Screen Simulator) -->
+      <div class="lg:col-span-7 bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 md:p-8 flex flex-col items-center text-center shadow-xl backdrop-blur">
+        
+        <div class="w-full flex justify-between items-center text-xs font-medium text-slate-400 mb-6">
+          <span>ELDER INTERFACE SIMULATOR</span>
+          <span class="text-emerald-400 flex items-center gap-1">● Audio Ready</span>
+        </div>
+
+        <!-- Big Tactile Mic Button -->
+        <div class="relative my-4">
+          <button id="mic-btn" onclick="toggleListening()" class="relative z-10 w-28 h-28 md:w-32 md:h-32 rounded-full bg-gradient-to-tr from-orange-500 to-amber-400 hover:from-orange-600 hover:to-amber-500 shadow-lg shadow-orange-500/30 flex items-center justify-center transition transform active:scale-95 text-white">
+            <svg id="mic-icon" class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+            </svg>
+          </button>
+          <div id="mic-ring" class="hidden absolute inset-0 rounded-full bg-orange-400/30 pulse-ring"></div>
+        </div>
+
+        <p id="mic-status" class="text-sm font-medium text-slate-300 mt-2">Tap Mic to Speak (or type below)</p>
+        <p class="text-xs text-slate-500 mt-1">Native Browser Voice Typing in Hindi / Hinglish / English</p>
+
+        <!-- Utterance Input (for testing typing as well) -->
+        <div class="w-full mt-6 flex gap-2">
+          <input id="text-input" type="text" placeholder="e.g. Beta doodh khatam ho gaya" 
+            onkeydown="if(event.key==='Enter') sendUtterance()"
+            class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 text-sm">
+          <button onclick="sendUtterance()" class="px-5 py-3 bg-orange-500 hover:bg-orange-600 text-white font-medium rounded-xl text-sm transition">
+            Send
+          </button>
+        </div>
+
+        <!-- Quick Hindi / Hinglish Test Pills -->
+        <div class="w-full mt-4 flex flex-wrap gap-2 justify-center">
+          <button onclick="quickTest('Beta doodh khatam ho gaya hai')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
+            🥛 "Beta doodh khatam ho gaya"
+          </button>
+          <button onclick="quickTest('Atta aur bread nahi hai')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
+            🍞 "Atta aur bread nahi hai"
+          </button>
+          <button onclick="quickTest('Swiggy se dal makhani manga do')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
+            🍛 "Swiggy se dal makhani manga do"
+          </button>
+        </div>
+
+        <!-- Assistant Voice Reply Box -->
+        <div id="response-box" class="w-full mt-6 bg-slate-900/60 border border-slate-800 rounded-xl p-4 text-left hidden">
+          <div class="flex items-center justify-between text-xs text-amber-400 font-semibold mb-1">
+            <span>🗣️ ASSISTANT SPOKEN REPLY (TTS)</span>
+            <button onclick="replayTTS()" class="text-slate-400 hover:text-white">🔊 Replay</button>
+          </div>
+          <p id="spoken-text" class="text-base text-slate-200 leading-relaxed font-medium"></p>
+        </div>
+
+      </div>
+
+      <!-- Right: Real-time Visual Confirmation Card & Safety Engine -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+        
+        <!-- Cart & Confirmation Card -->
+        <div id="card-container" class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 shadow-xl backdrop-blur">
+          <h2 class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Dual Visual Confirmation Card</h2>
+          
+          <div id="empty-card" class="text-center py-12 text-slate-500 text-sm">
+            <svg class="w-12 h-12 mx-auto mb-2 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+            </svg>
+            Speak or send an order request to see the live high-contrast confirmation card here.
+          </div>
+
+          <div id="active-card" class="hidden space-y-4">
+            <div class="flex justify-between items-start border-b border-slate-700 pb-3">
+              <div>
+                <span id="card-source-badge" class="px-2.5 py-0.5 rounded text-xs font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                  INSTAMART
+                </span>
+                <h3 id="card-title" class="text-lg font-bold text-white mt-1">Proposed Order</h3>
+              </div>
+              <span id="card-eta" class="text-xs text-emerald-400 font-medium bg-emerald-500/10 px-2 py-1 rounded">
+                ⚡ ~15 mins
+              </span>
+            </div>
+
+            <!-- Items list -->
+            <div id="card-items" class="space-y-2 text-sm"></div>
+
+            <!-- Price Breakdown -->
+            <div class="border-t border-slate-700 pt-3 space-y-1 text-xs text-slate-400">
+              <div class="flex justify-between">
+                <span>Subtotal</span>
+                <span id="card-subtotal" class="text-slate-200">₹0</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Delivery Fee</span>
+                <span id="card-delivery" class="text-slate-200">₹0</span>
+              </div>
+              <div class="flex justify-between text-base font-bold text-white pt-1 border-t border-slate-700/50">
+                <span>Grand Total</span>
+                <span id="card-grandtotal" class="text-emerald-400">₹0</span>
+              </div>
+            </div>
+
+            <!-- Action Button -->
+            <button id="confirm-btn" onclick="executeOrderConfirmation()" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-bold rounded-xl text-base shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+              <span>✅ Confirm & Place Order</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Safety Guardrail Policy Info -->
+        <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-4 text-xs text-slate-400 space-y-1.5">
+          <div class="font-semibold text-slate-300 flex items-center gap-1.5">
+            <span>🛡️ Active Safety Policy</span>
+          </div>
+          <div>• Orders <strong>&le; ₹500</strong>: Elder can tap "Confirm & Place Order" immediately.</div>
+          <div>• Orders <strong>&gt; ₹500</strong>: Blocked from direct checkout; dispatches approval alert to Caregiver WhatsApp.</div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Bottom: Supabase Live Database Sync -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+      
+      <!-- Household Inventory Table -->
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span>📦</span> Household Staples Inventory
+            </h2>
+            <p class="text-xs text-slate-400">Live synced with Supabase <code class="text-amber-400">HouseholdInventory</code></p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-slate-700">
+              <tr>
+                <th class="pb-2">Item</th>
+                <th class="pb-2">Category</th>
+                <th class="pb-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody" class="divide-y divide-slate-700/60 text-slate-200">
+              <tr>
+                <td colspan="3" class="py-4 text-center text-slate-500">Loading Supabase inventory...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Orders Table -->
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span>🧾</span> Order History & Guardrail Status
+            </h2>
+            <p class="text-xs text-slate-400">Live synced with Supabase <code class="text-amber-400">Order</code></p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-slate-700">
+              <tr>
+                <th class="pb-2">Source</th>
+                <th class="pb-2">Total</th>
+                <th class="pb-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody" class="divide-y divide-slate-700/60 text-slate-200">
+              <tr>
+                <td colspan="3" class="py-4 text-center text-slate-500">No orders placed yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let currentCart = null;
+    let lastSpokenText = "";
+    let recognition = null;
+    let isListening = false;
+
+    // Initialize Web Speech Recognition
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN'; // Hindi (India) supports Hinglish code-switching
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('mic-ring').classList.remove('hidden');
+        document.getElementById('mic-status').innerText = 'Listening... (Speak now)';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('text-input').value = transcript;
+        sendUtterance();
+      };
+
+      recognition.onerror = (e) => {
+        console.warn('Speech error:', e.error);
+        stopListening();
+      };
+
+      recognition.onend = () => {
+        stopListening();
+      };
+    }
+
+    function toggleListening() {
+      if (!recognition) {
+        alert('Web Speech API is not supported in this browser. Please type in the input box.');
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    }
+
+    function stopListening() {
+      isListening = false;
+      document.getElementById('mic-ring').classList.add('hidden');
+      document.getElementById('mic-status').innerText = 'Tap Mic to Speak (or type below)';
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'hi-IN';
+        utterance.rate = 0.95; // Slightly slower for elderly clarity
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function replayTTS() {
+      if (lastSpokenText) speakText(lastSpokenText);
+    }
+
+    function quickTest(text) {
+      document.getElementById('text-input').value = text;
+      sendUtterance();
+    }
+
+    async function sendUtterance() {
+      const input = document.getElementById('text-input');
+      const utterance = input.value.trim();
+      if (!utterance) return;
+
+      document.getElementById('mic-status').innerText = 'Assistant is thinking...';
+      const key = 'req_' + Date.now();
+
+      try {
+        const res = await fetch('/api/v1/voice/interact', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-idempotency-key': key
+          },
+          body: JSON.stringify({ utterance })
+        });
+        const json = await res.json();
+        
+        if (json.success && json.data) {
+          const { spokenResponse, cart, inventoryUpdated } = json.data;
+          lastSpokenText = spokenResponse;
+
+          // Show spoken reply & speak it aloud
+          document.getElementById('spoken-text').innerText = spokenResponse;
+          document.getElementById('response-box').classList.remove('hidden');
+          speakText(spokenResponse);
+
+          // Update card
+          if (cart) {
+            renderCartCard(cart);
+          }
+
+          // Refresh inventory tables
+          refreshData();
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        stopListening();
+      }
+    }
+
+    function renderCartCard(cart) {
+      currentCart = cart;
+      document.getElementById('empty-card').classList.add('hidden');
+      document.getElementById('active-card').classList.remove('hidden');
+
+      document.getElementById('card-source-badge').innerText = cart.source;
+      document.getElementById('card-subtotal').innerText = '₹' + cart.subtotal;
+      document.getElementById('card-delivery').innerText = '₹' + cart.deliveryFee;
+      document.getElementById('card-grandtotal').innerText = '₹' + cart.grandTotal;
+
+      const itemsContainer = document.getElementById('card-items');
+      itemsContainer.innerHTML = cart.items.map(item => `
+        <div class="flex justify-between items-center py-1.5 border-b border-slate-700/40">
+          <div>
+            <div class="font-medium text-white">${item.name}</div>
+            <div class="text-slate-400 text-xs">Qty: ${item.quantity} × ₹${item.unitPrice}</div>
+          </div>
+          <span class="font-bold text-slate-100">₹${item.totalPrice}</span>
+        </div>
+      `).join('');
+
+      const confirmBtn = document.getElementById('confirm-btn');
+      if (cart.grandTotal > 500) {
+        confirmBtn.className = 'w-full py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2';
+        confirmBtn.innerHTML = '<span>⚠️ Request Caregiver Approval (Above ₹500)</span>';
+      } else {
+        confirmBtn.className = 'w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-base shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2';
+        confirmBtn.innerHTML = '<span>✅ Confirm & Place Order</span>';
+      }
+    }
+
+    async function executeOrderConfirmation() {
+      if (!currentCart) return;
+
+      const key = 'ord_' + Date.now();
+      try {
+        const res = await fetch('/api/v1/orders/confirm', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-idempotency-key': key
+          },
+          body: JSON.stringify({
+            idempotencyKey: key,
+            cartId: currentCart.cartId,
+            source: currentCart.source,
+            items: currentCart.items,
+            totalAmount: currentCart.grandTotal
+          })
+        });
+
+        const json = await res.json();
+        if (json.spokenResponse) {
+          lastSpokenText = json.spokenResponse;
+          document.getElementById('spoken-text').innerText = json.spokenResponse;
+          document.getElementById('response-box').classList.remove('hidden');
+          speakText(json.spokenResponse);
+        }
+
+        alert(json.message);
+        document.getElementById('active-card').classList.add('hidden');
+        document.getElementById('empty-card').classList.remove('hidden');
+        currentCart = null;
+        refreshData();
+      } catch (err) {
+        alert('Order confirmation error: ' + err.message);
+      }
+    }
+
+    async function refreshData() {
+      // 1. Check readiness & Supabase connection
+      try {
+        const readyRes = await fetch('/readyz');
+        const readyJson = await readyRes.json();
+        const badge = document.getElementById('db-status-badge');
+        if (readyJson.supabaseDbConnected) {
+          badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Supabase Connected';
+        } else {
+          badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1.5';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Supabase Disconnected';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      // 2. Fetch Inventory
+      try {
+        const invRes = await fetch('/api/v1/inventory');
+        const invJson = await invRes.json();
+        const tbody = document.getElementById('inventory-tbody');
+        if (invJson.data && invJson.data.length > 0) {
+          tbody.innerHTML = invJson.data.map(item => {
+            let statusColor = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+            if (item.status === 'OUT_OF_STOCK') statusColor = 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+            else if (item.status === 'RUNNING_LOW') statusColor = 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+
+            return `
+              <tr class="hover:bg-slate-700/30">
+                <td class="py-2.5 font-medium">${item.itemName}</td>
+                <td class="py-2.5 text-slate-400">${item.category || 'Pantry'}</td>
+                <td class="py-2.5">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${statusColor}">
+                    ${item.status}
+                  </span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Initial load
+    refreshData();
+  </script>
+</body>
+</html>
