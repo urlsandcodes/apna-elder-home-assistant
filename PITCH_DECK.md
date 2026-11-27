@@ -20,7 +20,7 @@ When a 74-year-old mother runs out of milk, bread, or fever medicine, she is for
 Apna is a voice-first ambient personal assistant engineered specifically for Indian seniors:
 - **Zero-Friction Voice:** Elders speak naturally in everyday Hindi, Hinglish, or their mother tongue—no complex typing or app navigation.
 - **Smart Commerce via Swiggy MCP:** Translates vague requests (*"Doodh khatam ho gaya"*) into precise Instamart carts using household staple memory.
-- **Remote Caregiver Safety Net:** Auto-confirms daily essentials under ₹500, alerts elders to prepare exact cash (*"Papa, ₹75 khula cash ready rakhein"*), and routes high-value or medicine orders to the child’s WhatsApp.
+- **Remote Caregiver Safety Net:** Auto-confirms daily essentials under ₹500, alerts elders to prepare exact cash (*"Ma, ₹75 khula cash ready rakhein"*), and routes high-value or medicine orders to the child’s WhatsApp.
 
 ---
 
@@ -58,7 +58,7 @@ Apna is architected with multi-tiered resilience so that external API failures o
 
 ### Phase 2: Caregiver B2C Viral Loop (Months 4–8)
 - **WhatsApp Caregiver Ingress:** Adult children can onboard their parents in 60 seconds by sending a single WhatsApp message with their parents' address and pre-linking a Swiggy Money Wallet or ₹500/day limit.
-- **Dual-Sync Delight:** Every time an elder completes an order, the child receives a peace-of-mind summary on WhatsApp (*"Papa ordered Amul milk. Delivered in 14 mins"*), driving organic word-of-mouth referral among corporate professionals.
+- **Dual-Sync Delight:** Every time an elder completes an order, the child receives a peace-of-mind summary on WhatsApp (*"Ma ordered Amul milk. Delivered in 14 mins"*), driving organic word-of-mouth referral among corporate professionals.
 
 ### Phase 3: Monetization & B2B Expansion (Months 9+)
 - **Freemium Caregiver Subscription:** Free core voice ordering; premium tier (₹299/month) unlocks medicine schedule tracking, anticipatory restock predictions, and dedicated SOS concierge.

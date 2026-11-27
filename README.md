@@ -37,7 +37,7 @@ Open your browser at **[http://localhost:3000](http://localhost:3000)** to exper
 3. Elder confirms: "Haan kar do"
 4. Apna Engine:
    - Checks ₹500 guardrail (Auto-approved).
-   - Prompts elder with exact cash reminder: "Papa, ₹75 khula cash taiyaar rakhein."
+   - Prompts elder with exact cash reminder: "Ma, ₹75 khula cash taiyaar rakhein."
    - Deducts / adds to Home Inventory and dispatches real-time summary to Caregiver.
 ```
 
