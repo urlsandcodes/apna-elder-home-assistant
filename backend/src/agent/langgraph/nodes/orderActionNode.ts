@@ -57,7 +57,7 @@ export async function orderActionNode(state: ApnaAgentStateType): Promise<Partia
       placedAt: new Date(),
     });
 
-    const spoken = `Ji ${title}, aapka ₹${activeCart.grandTotal} ka order confirm ho gaya hai! Agle 15 minute mein delivery aa jayegi. Please ₹${activeCart.grandTotal} khula cash taiyaar rakhein.`;
+    const spoken = `Ji ${title}, aapka ₹${activeCart.grandTotal} ka order confirm ho gaya hai! Agle 15 se 20 minute mein delivery aa jayegi. Please ₹${activeCart.grandTotal} khula cash taiyaar rakhein.`;
 
     return {
       activeCart: null,

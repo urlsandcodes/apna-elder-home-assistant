@@ -49,6 +49,76 @@
       width: 2px;
       background: #E2E8F0;
     }
+
+    /* Gemini Aurora & Fluid Voice Glow Animations */
+    @keyframes gemini-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes gemini-aurora {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 0.7;
+      }
+      50% {
+        transform: scale(1.15) rotate(180deg);
+        opacity: 0.95;
+      }
+    }
+    @keyframes gemini-pulse-glow {
+      0%, 100% {
+        transform: scale(0.98);
+        box-shadow: 0 0 18px rgba(37, 99, 235, 0.35), 0 0 32px rgba(124, 58, 237, 0.25);
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 32px rgba(236, 72, 153, 0.45), 0 0 50px rgba(6, 182, 212, 0.35);
+      }
+    }
+    @keyframes sound-wave-bar {
+      0%, 100% { height: 4px; opacity: 0.4; }
+      50% { height: 24px; opacity: 1; }
+    }
+    .gemini-gradient {
+      background: conic-gradient(from 0deg, #2563EB, #7C3AED, #EC4899, #06B6D4, #3B82F6, #2563EB);
+    }
+    .gemini-aura-glow {
+      filter: blur(12px);
+    }
+    .sound-bar {
+      animation: sound-wave-bar 0.85s ease-in-out infinite;
+      border-radius: 9999px;
+      width: 3.5px;
+      background: linear-gradient(to top, #2563EB, #7C3AED, #EC4899);
+    }
+    .sound-bar:nth-child(1) { animation-delay: 0.0s; }
+    .sound-bar:nth-child(2) { animation-delay: 0.15s; }
+    .sound-bar:nth-child(3) { animation-delay: 0.35s; }
+    .sound-bar:nth-child(4) { animation-delay: 0.2s; }
+    .sound-bar:nth-child(5) { animation-delay: 0.4s; }
+    .sound-bar:nth-child(6) { animation-delay: 0.12s; }
+    .sound-bar:nth-child(7) { animation-delay: 0.28s; }
+
+    /* Gemini state display rules */
+    .agent-state-idle .state-icon-listening,
+    .agent-state-idle .state-icon-thinking,
+    .agent-state-idle .state-icon-speaking { display: none !important; }
+    .agent-state-idle .state-icon-idle { display: block !important; }
+
+    .agent-state-listening .state-icon-idle,
+    .agent-state-listening .state-icon-thinking,
+    .agent-state-listening .state-icon-speaking { display: none !important; }
+    .agent-state-listening .state-icon-listening { display: block !important; }
+
+    .agent-state-thinking .state-icon-idle,
+    .agent-state-thinking .state-icon-listening,
+    .agent-state-thinking .state-icon-speaking { display: none !important; }
+    .agent-state-thinking .state-icon-thinking { display: block !important; }
+
+    .agent-state-speaking .state-icon-idle,
+    .agent-state-speaking .state-icon-listening,
+    .agent-state-speaking .state-icon-thinking { display: none !important; }
+    .agent-state-speaking .state-icon-speaking { display: block !important; }
   </style>
 </head>
 <body class="min-h-screen antialiased flex flex-col">
@@ -222,18 +292,65 @@
               </div>
             </div>
 
-            <!-- Stylized Mic Illustration Card -->
-            <div class="md:col-span-5 bg-gradient-to-tr from-blue-50 to-indigo-50/70 border border-blue-100 rounded-2xl p-6 flex flex-col items-center justify-center text-center relative">
-              <div class="relative my-2">
-                <button id="mic-btn" onclick="toggleListening()" class="relative z-10 w-20 h-20 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-lg shadow-slate-900/10 transition transform active:scale-95">
-                  <svg id="mic-icon" class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Stylized Gemini Voice Agent Card -->
+            <div id="agent-visual-container" class="agent-state-idle md:col-span-5 bg-gradient-to-tr from-slate-50 via-blue-50/40 to-indigo-50/50 border border-blue-100/80 rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden transition-all duration-500">
+              
+              <!-- Gemini Fluid Aurora Halo (Active during listening/thinking/speaking) -->
+              <div id="gemini-orb-halo" class="opacity-0 transition-opacity duration-500 absolute w-36 h-36 rounded-full gemini-gradient gemini-aura-glow pointer-events-none" style="animation: gemini-aurora 4s ease-in-out infinite;"></div>
+
+              <!-- Gemini Fast Rotating Shimmer Ring (Active during thinking) -->
+              <div id="gemini-spin-ring" class="opacity-0 transition-opacity duration-300 absolute w-28 h-28 rounded-full gemini-gradient p-[3px] pointer-events-none" style="animation: gemini-spin 1.2s linear infinite;">
+                <div class="w-full h-full bg-slate-900 rounded-full"></div>
+              </div>
+
+              <!-- Concentric Radar Pulse Ring (Active during listening) -->
+              <div id="mic-ring" class="opacity-0 transition-opacity duration-300 absolute w-32 h-32 rounded-full border-2 border-blue-500/40 pulse-ring pointer-events-none"></div>
+
+              <!-- Central Interactive Mic / Agent Button -->
+              <div class="relative z-10 my-2">
+                <button id="mic-btn" onclick="toggleListening()" class="relative w-20 h-20 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-xl shadow-slate-900/15 transition-all duration-300 transform active:scale-95 group focus:outline-none">
+                  
+                  <!-- IDLE ICON: Sleek Mic -->
+                  <svg class="state-icon-idle w-9 h-9 text-white group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
                   </svg>
+
+                  <!-- LISTENING ICON: Pulsing Glowing Mic with sound rings -->
+                  <svg class="state-icon-listening w-9 h-9 text-cyan-300 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                  </svg>
+
+                  <!-- THINKING ICON: Gemini 4-Point Star Shimmer -->
+                  <div class="state-icon-thinking flex items-center justify-center text-amber-300 text-3xl font-black">
+                    <span class="animate-spin" style="animation-duration: 2s;">✦</span>
+                  </div>
+
+                  <!-- SPEAKING ICON: Audio Waves / Equalizer Icon -->
+                  <svg class="state-icon-speaking w-9 h-9 text-emerald-300 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                  </svg>
+
                 </button>
-                <div id="mic-ring" class="hidden absolute inset-0 rounded-2xl bg-blue-500/20 pulse-ring"></div>
               </div>
-              <div id="mic-status" class="text-xs font-bold text-slate-700 mt-2">Tap Mic or Type Below</div>
-              <div class="text-[11px] text-slate-500">Hindi · Hinglish · English</div>
+
+              <!-- Animated Gemini Soundwave Bars (Active in Listening & Speaking) -->
+              <div id="equalizer-bars" class="opacity-0 transition-opacity duration-300 flex items-center justify-center gap-1.5 h-7 my-1 pointer-events-none">
+                <div class="sound-bar h-2"></div>
+                <div class="sound-bar h-4"></div>
+                <div class="sound-bar h-6"></div>
+                <div class="sound-bar h-7"></div>
+                <div class="sound-bar h-5"></div>
+                <div class="sound-bar h-3"></div>
+                <div class="sound-bar h-2"></div>
+              </div>
+
+              <!-- Dynamic Status Pill Badge -->
+              <div class="mt-1">
+                <span id="mic-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-700 border border-gray-200 shadow-xs transition-all">
+                  <span class="w-2 h-2 rounded-full bg-slate-400"></span> Tap Mic or Type Below
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">Hindi · Hinglish · English</div>
             </div>
 
           </div>
@@ -383,7 +500,7 @@
         <div class="flex items-center justify-between">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
             <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-            CONFIRM ORDER · 15 MINS DELIVERY
+            CONFIRM ORDER · 15 SE 20 MINUTE DELIVERY
           </span>
           <div class="flex items-center gap-1.5 font-mono text-xs font-black text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-200">
             <span>⏱️ Auto-expires in:</span>
@@ -401,7 +518,7 @@
       <div>
         <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Kya yeh order confirm karein?</h3>
         <p id="modal-cash-tip" class="text-xs font-bold text-emerald-800 mt-1.5 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200 flex items-center gap-1.5">
-          💵 Papa, ₹55 khula cash taiyaar rakhein (Delivery in 15 mins)
+          💵 Papa, ₹55 khula cash taiyaar rakhein (Delivery in 15 se 20 minute)
         </p>
       </div>
 
@@ -409,7 +526,7 @@
       <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200/80 space-y-3">
         <div class="flex justify-between items-center text-xs font-bold text-slate-500 pb-2 border-b border-gray-200">
           <span>INSTAMART ITEMS</span>
-          <span class="text-blue-600">⚡ Instant 15-Min Delivery</span>
+          <span class="text-blue-600">⚡ Instant 15 se 20 Minute Delivery</span>
         </div>
 
         <div id="modal-items-list" class="divide-y divide-gray-200/60 text-sm">
@@ -481,8 +598,62 @@
     let lastSpokenText = "";
     let recognition = null;
     let isListening = false;
+    let agentState = 'idle'; // 'idle' | 'listening' | 'thinking' | 'speaking'
     let modalTimerInterval = null;
     let modalTimeLeft = 60;
+
+    function setAgentState(state) {
+      agentState = state;
+      const container = document.getElementById('agent-visual-container');
+      const badge = document.getElementById('mic-status-badge');
+      const eq = document.getElementById('equalizer-bars');
+      const orb = document.getElementById('gemini-orb-halo');
+      const spinRing = document.getElementById('gemini-spin-ring');
+      const micRing = document.getElementById('mic-ring');
+
+      if (!container) return;
+
+      container.classList.remove('agent-state-idle', 'agent-state-listening', 'agent-state-thinking', 'agent-state-speaking');
+      container.classList.add(`agent-state-${state}`);
+
+      if (state === 'idle') {
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-700 border border-gray-200 shadow-xs transition-all';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span> Tap Mic or Type Below';
+        }
+        if (eq) eq.classList.add('opacity-0');
+        if (orb) orb.classList.add('opacity-0');
+        if (spinRing) spinRing.classList.add('opacity-0');
+        if (micRing) micRing.classList.add('opacity-0');
+      } else if (state === 'listening') {
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 animate-pulse transition-all';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span> Sun Raha Hoon... (Speak Now)';
+        }
+        if (eq) eq.classList.remove('opacity-0');
+        if (orb) orb.classList.remove('opacity-0');
+        if (spinRing) spinRing.classList.add('opacity-0');
+        if (micRing) micRing.classList.remove('opacity-0');
+      } else if (state === 'thinking') {
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 transition-all';
+          badge.innerHTML = '<span class="text-purple-600 animate-spin">✦</span> Apna Soch Raha Hai...';
+        }
+        if (eq) eq.classList.add('opacity-0');
+        if (orb) orb.classList.remove('opacity-0');
+        if (spinRing) spinRing.classList.remove('opacity-0');
+        if (micRing) micRing.classList.add('opacity-0');
+      } else if (state === 'speaking') {
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-all';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Apna Bol Raha Hai...';
+        }
+        if (eq) eq.classList.remove('opacity-0');
+        if (orb) orb.classList.remove('opacity-0');
+        if (spinRing) spinRing.classList.add('opacity-0');
+        if (micRing) micRing.classList.add('opacity-0');
+      }
+    }
 
     // Web Speech API Initialization
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -494,8 +665,7 @@
 
       recognition.onstart = () => {
         isListening = true;
-        document.getElementById('mic-ring').classList.remove('hidden');
-        document.getElementById('mic-status').innerText = 'Listening... (Speak now)';
+        setAgentState('listening');
       };
 
       recognition.onresult = (event) => {
@@ -528,8 +698,9 @@
 
     function stopListening() {
       isListening = false;
-      document.getElementById('mic-ring').classList.add('hidden');
-      document.getElementById('mic-status').innerText = 'Tap Mic or Type Below';
+      if (agentState === 'listening') {
+        setAgentState('idle');
+      }
     }
 
     // Verba-TTS synthesis with visual loader
@@ -537,6 +708,7 @@
       const loader = document.getElementById('tts-loader');
       const responseBox = document.getElementById('response-box');
 
+      setAgentState('thinking');
       // Show Verba-TTS synthesizing loader
       if (loader) loader.classList.remove('hidden');
       if (responseBox) responseBox.classList.add('hidden');
@@ -550,7 +722,21 @@
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = 'hi-IN';
           utterance.rate = 0.95; // Natural rate for seniors
+
+          utterance.onstart = () => {
+            setAgentState('speaking');
+          };
+          utterance.onend = () => {
+            setAgentState('idle');
+          };
+          utterance.onerror = () => {
+            setAgentState('idle');
+          };
+
           window.speechSynthesis.speak(utterance);
+        } else {
+          setAgentState('speaking');
+          setTimeout(() => setAgentState('idle'), 3000);
         }
       }, 450); // Simulates 450ms Verba-TTS local CPU inference
     }
@@ -569,7 +755,7 @@
       const utterance = input.value.trim();
       if (!utterance) return;
 
-      document.getElementById('mic-status').innerText = 'Apna is thinking...';
+      setAgentState('thinking');
       const key = 'req_' + Date.now();
 
       try {
@@ -606,9 +792,12 @@
           }
 
           refreshData();
+        } else {
+          setAgentState('idle');
         }
       } catch (err) {
         console.error(err);
+        setAgentState('idle');
       } finally {
         stopListening();
       }
@@ -623,7 +812,7 @@
       document.getElementById('modal-subtotal').innerText = '₹' + cart.subtotal;
       document.getElementById('modal-delivery').innerText = '₹' + cart.deliveryFee;
       document.getElementById('modal-grandtotal').innerText = '₹' + cart.grandTotal;
-      document.getElementById('modal-cash-tip').innerText = `💵 Papa, ₹${cart.grandTotal} khula cash taiyaar rakhein (Delivery in 15 mins)`;
+      document.getElementById('modal-cash-tip').innerText = `💵 Papa, ₹${cart.grandTotal} khula cash taiyaar rakhein (Delivery in 15 se 20 minute)`;
 
       const itemsList = document.getElementById('modal-items-list');
       itemsList.innerHTML = cart.items.map(item => `

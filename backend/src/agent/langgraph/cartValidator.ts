@@ -81,6 +81,6 @@ export class CartValidator {
    */
   static formatCashTip(elderName: string, amount: number): string {
     const title = elderName.includes("Papa") ? "Papa" : "Mummy";
-    return `💵 ${title}, ₹${amount} khula cash taiyaar rakhein (Delivery in ~15 mins)`;
+    return `💵 ${title}, ₹${amount} khula cash taiyaar rakhein (Delivery in 15 se 20 minute)`;
   }
 }

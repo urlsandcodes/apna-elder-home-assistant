@@ -174,7 +174,7 @@ ordersRouter.post(
         success: true,
         status: "PLACED_ON_SWIGGY",
         message: "Order placed successfully on Swiggy.",
-        spokenResponse: `Aapka ₹${payload.totalAmount} ka order confirm ho gaya hai, agle 15-20 minute mein pahunch jayega.`,
+        spokenResponse: `Aapka ₹${payload.totalAmount} ka order confirm ho gaya hai, agle 15 se 20 minute mein pahunch jayega.`,
         orderId: orderRecord?.id || "mock_ord_" + Date.now(),
         etaMinutes: 18,
       });
