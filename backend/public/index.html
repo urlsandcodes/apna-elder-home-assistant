@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Serene Bell - Voice Assistant Server Playground</title>
+  <title>Apna (अपना) - Voice-First Elder Assistant</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .pulse-ring {
@@ -33,10 +33,6 @@
           Ready (Zero-Config Active)
         </span>
         <button onclick="refreshData()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">
-          🔄 Refresh
-        </button>
-      </div>
-    </header>
           🔄 Refresh
         </button>
       </div>
@@ -417,7 +413,7 @@
     }
 
     async function refreshData() {
-      // 1. Check readiness & Supabase connection
+      // 1. Check readiness & connection status
       try {
         const readyRes = await fetch('/readyz');
         const readyJson = await readyRes.json();
@@ -426,8 +422,8 @@
           badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5';
           badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Supabase Connected';
         } else {
-          badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1.5';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Supabase Disconnected';
+          badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Zero-Config (Local Storage)';
         }
       } catch (e) {
         console.error(e);
