@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apna (अपना) · Build for Bharat</title>
+  <title>Apna (अपना) · Ghar Ka Voice Saathi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -124,7 +124,7 @@
 </head>
 <body class="min-h-screen antialiased flex flex-col">
 
-  <!-- Top Navigation Bar (Matches Build for Bharat Header) -->
+  <!-- Top Navigation Bar -->
   <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       
@@ -135,19 +135,19 @@
           <span class="text-orange-500 font-black text-2xl leading-none">.</span>
         </div>
         <div class="h-4 w-[1px] bg-gray-300"></div>
-        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 tracking-wide uppercase">
-          <span>Swiggy MCP</span>
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 tracking-wide">
+          <span>Ghar Ka Voice Saathi</span>
           <span class="text-gray-300">|</span>
-          <span class="text-slate-700">Build for Bharat</span>
+          <span class="text-blue-600 font-bold">Rojana Groceries</span>
         </div>
       </div>
 
       <!-- Right Profile Pill & Status -->
       <div class="flex items-center gap-4">
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-200 rounded-full text-xs font-medium text-slate-600">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-200/80 rounded-full text-xs font-medium text-emerald-800">
           <span id="db-status-badge" class="flex items-center gap-1.5 font-semibold text-emerald-700">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Wispr Flow + Verba-TTS Active
+            Awaaz Chalu Hai (Voice Ready)
           </span>
         </div>
 
@@ -158,9 +158,9 @@
           </div>
           <div class="hidden md:block text-left">
             <div class="text-xs font-bold text-slate-800 leading-none">Shivam Sheoran</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">Caregiver (Remote)</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">Beta (Caregiver)</div>
           </div>
-          <button onclick="refreshData()" title="Refresh Data" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-gray-100 rounded-lg transition ml-1">
+          <button onclick="refreshData()" title="Taaza Karein (Refresh)" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-gray-100 rounded-lg transition ml-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
@@ -178,74 +178,74 @@
       <!-- ================= LEFT COLUMN: CORE FLOW & INTERACTION ================= -->
       <div class="lg:col-span-8 space-y-6">
 
-        <!-- 1. Section: Test Intents Suite (At the TOP with clear test tag) -->
+        <!-- 1. Section: Test Intents Suite -->
         <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-7 relative overflow-hidden">
           <div class="flex items-center justify-between pb-3 border-b border-gray-100">
             <div class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-purple-50 text-purple-700 border border-purple-200/60">
-                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
-                QUICK TEST INTENTS
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-blue-50 text-blue-700 border border-blue-200/60">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                KUCH AISE BOLEIN (TRY SAYING)
               </span>
-              <span class="text-xs text-slate-400">1-Click Voice Simulation</span>
+              <span class="text-xs font-medium text-slate-400">Seedhe Aasan Udaharan</span>
             </div>
-            <span class="text-[11px] font-semibold text-blue-600">Try Elder Flows</span>
+            <span class="text-xs font-bold text-slate-500">Bolkar Aazmayein</span>
           </div>
           
-          <p class="text-xs text-slate-500 mt-2.5 mb-4">Click any intent below to test how Apna responds aloud via Verba-TTS and triggers the 60s confirmation modal:</p>
+          <p class="text-xs text-slate-600 mt-2.5 mb-4">Kisi bhi button par tap karke dekhein Apna kaise turant aasan Hindi mein madad karta hai:</p>
           
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
             
             <!-- Intent 1: Doodh khatam -->
-            <button onclick="quickTest('Beta doodh khatam ho gaya hai')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
+            <button onclick="quickTest('Beta doodh khatam ho gaya hai')" class="flex items-center gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
               <span class="text-2xl">🥛</span>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-800 truncate">"Doodh khatam ho gaya"</div>
-                <div class="text-[10px] text-blue-600 font-semibold mt-0.5">Triggers 60s Modal</div>
+                <div class="text-xs font-bold text-slate-900 truncate">"Doodh khatam ho gaya"</div>
+                <div class="text-[11px] text-blue-600 font-semibold mt-0.5">Turant Doodh Mangwayein</div>
               </div>
             </button>
 
             <!-- Intent 2: Cart me kya hai -->
-            <button onclick="quickTest('Cart me kya hai?')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
+            <button onclick="quickTest('Cart me kya hai?')" class="flex items-center gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
               <span class="text-2xl">🛒</span>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-800 truncate">"Cart me kya hai?"</div>
-                <div class="text-[10px] text-slate-500 font-medium mt-0.5">Voice Cart Inquiry</div>
+                <div class="text-xs font-bold text-slate-900 truncate">"Cart me kya hai?"</div>
+                <div class="text-[11px] text-slate-600 font-semibold mt-0.5">Samaan Check Karein</div>
               </div>
             </button>
 
             <!-- Intent 3: Total price -->
-            <button onclick="quickTest('Cart ka total kitna hai?')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
+            <button onclick="quickTest('Cart ka total kitna hai?')" class="flex items-center gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
               <span class="text-2xl">💰</span>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-800 truncate">"Cart ka total kitna hai?"</div>
-                <div class="text-[10px] text-slate-500 font-medium mt-0.5">Voice Price Inquiry</div>
+                <div class="text-xs font-bold text-slate-900 truncate">"Cart ka total kitna hai?"</div>
+                <div class="text-[11px] text-slate-600 font-semibold mt-0.5">Total Kharcha Poochhein</div>
               </div>
             </button>
 
             <!-- Intent 4: Voice Confirm -->
-            <button onclick="quickTest('Haan kar do')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition group bg-white shadow-xs">
+            <button onclick="quickTest('Haan kar do')" class="flex items-center gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition group bg-white shadow-xs">
               <span class="text-2xl">🗣️</span>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-800 truncate">"Haan kar do"</div>
-                <div class="text-[10px] text-emerald-600 font-semibold mt-0.5">Voice Order Confirm</div>
+                <div class="text-xs font-bold text-slate-900 truncate">"Haan kar do"</div>
+                <div class="text-[11px] text-emerald-700 font-bold mt-0.5">Order Confirm Karein</div>
               </div>
             </button>
 
             <!-- Intent 5: Voice Cancel -->
-            <button onclick="quickTest('Nahi rehne do')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-rose-500 hover:bg-rose-50/50 text-left transition group bg-white shadow-xs">
+            <button onclick="quickTest('Nahi rehne do')" class="flex items-center gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-rose-500 hover:bg-rose-50/50 text-left transition group bg-white shadow-xs">
               <span class="text-2xl">❌</span>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-800 truncate">"Nahi rehne do"</div>
-                <div class="text-[10px] text-rose-600 font-semibold mt-0.5">Voice Order Cancel</div>
+                <div class="text-xs font-bold text-slate-900 truncate">"Nahi rehne do"</div>
+                <div class="text-[11px] text-rose-700 font-bold mt-0.5">Order Cancel Karein</div>
               </div>
             </button>
 
             <!-- Intent 6: Party Order > 500 -->
-            <button onclick="quickTest('Party ke liye 4 dal makhani aur 6 paneer manga do')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-amber-500 hover:bg-amber-50/50 text-left transition group bg-white shadow-xs">
+            <button onclick="quickTest('Party ke liye 4 dal makhani aur 6 paneer manga do')" class="flex items-center gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-amber-500 hover:bg-amber-50/50 text-left transition group bg-white shadow-xs">
               <span class="text-2xl">⚠️</span>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-800 truncate">"Party khana manga do"</div>
-                <div class="text-[10px] text-amber-600 font-bold mt-0.5">> ₹500 WhatsApp Link</div>
+                <div class="text-xs font-bold text-slate-900 truncate">"Party khana manga do"</div>
+                <div class="text-[11px] text-amber-700 font-bold mt-0.5">> ₹500 Beta Se Approval</div>
               </div>
             </button>
 
@@ -258,14 +258,14 @@
           <!-- Top Tag & Countdown Info -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-6 border-b border-gray-100">
             <div class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                PRIMARY VOICE ASSISTANT INTERFACE
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                🎙️ SEEDHA BOLKAR SAMAAN MANGWAYEIN
               </span>
             </div>
             <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
-              <span>Auto-Approval Guardrail</span>
-              <span class="bg-gray-100 text-slate-700 px-2 py-0.5 rounded font-mono font-bold">≤ ₹500</span>
+              <span>Suraksha Seema:</span>
+              <span class="bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded font-bold border border-blue-100">₹500 tak turant</span>
             </div>
           </div>
 
@@ -274,21 +274,21 @@
             
             <div class="md:col-span-7 space-y-3">
               <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Speak to Apna. <span class="text-blue-600">Tap & talk</span> in Hindi or Hinglish.
+                Apna se boliye. <span class="text-blue-600">Bas bol kar</span> samaan mangwaiye.
               </h1>
-              <p class="text-sm text-slate-500 leading-relaxed">
-                Powered by Wispr Flow speech pipeline with Verba-TTS Indic offline failover. When an order requires approval, a 60-second tactile modal opens automatically.
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Aapko type karne ya mushkil apps chalane ki koi zaroorat nahi. Bas mic ya orb par tap karein ya seedha boliye — doodh, bread, daal, sabji kuch bhi 15 se 20 minute mein seedha ghar aayega.
               </p>
               
               <div class="pt-2 flex items-center gap-3">
-                <button onclick="toggleListening()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition">
+                <button onclick="toggleListening()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
                   </svg>
-                  <span>Start speaking now →</span>
+                  <span>🎙️ Bolna Shuru Karein →</span>
                 </button>
-                <span class="text-xs font-medium text-emerald-600 flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Audio Ready
+                <span class="text-xs font-semibold text-emerald-700 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Awaaz Taiyaar Hai
                 </span>
               </div>
             </div>
@@ -339,11 +339,11 @@
 
               <!-- Dynamic Status Pill Badge (Properly spaced underneath) -->
               <div class="mt-2">
-                <span id="mic-status-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-gray-200/80 shadow-xs transition-all">
-                  <span class="w-2 h-2 rounded-full bg-slate-400"></span> Tap Orb to Speak
+                <span id="mic-status-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-800 border border-gray-200/90 shadow-xs transition-all">
+                  <span class="w-2 h-2 rounded-full bg-slate-400"></span> Boliye, Hum Sun Rahe Hain
                 </span>
               </div>
-              <div class="text-[11px] text-slate-500 mt-1.5 font-medium">Hindi · Hinglish · English</div>
+              <div class="text-[11px] text-slate-500 mt-1.5 font-medium">Hindi · Hinglish · Seedhi Saral Awaaz</div>
             </div>
 
           </div>
@@ -351,45 +351,45 @@
           <!-- Spoken Utterance Manual Fallback Input -->
           <div class="mt-6 pt-6 border-t border-gray-100">
             <div class="flex gap-2">
-              <input id="text-input" type="text" placeholder="Or type your voice request: e.g. Beta doodh aur bread khatam ho gaya" 
+              <input id="text-input" type="text" placeholder="Yahan likh bhi sakte hain: e.g. Beta doodh aur bread manga do" 
                 onkeydown="if(event.key==='Enter') sendUtterance()"
-                class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
-              <button onclick="sendUtterance()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl transition shadow-sm">
-                Send
+                class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+              <button onclick="sendUtterance()" class="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl transition shadow-sm">
+                Bhejein
               </button>
             </div>
           </div>
 
-          <!-- Verba-TTS Audio Synthesis Loader -->
-          <div id="tts-loader" class="hidden mt-4 p-3 bg-indigo-50/90 border border-indigo-200 rounded-xl flex items-center justify-between text-xs font-semibold text-indigo-900 animate-pulse">
+          <!-- Voice Synthesis Loader -->
+          <div id="tts-loader" class="hidden mt-4 p-3.5 bg-indigo-50/90 border border-indigo-200 rounded-xl flex items-center justify-between text-xs font-bold text-indigo-900 animate-pulse">
             <span class="flex items-center gap-2">
               <svg class="w-4 h-4 text-indigo-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-              Synthesizing Indic Voice via Verba-TTS (7.6MB Local Engine)...
+              Apna aapse bolkar baat kar raha hai...
             </span>
-            <span class="text-[10px] text-indigo-600 font-mono bg-white px-2 py-0.5 rounded border border-indigo-200">Local Failover Active</span>
+            <span class="text-[10px] text-indigo-700 font-bold bg-white px-2 py-0.5 rounded border border-indigo-200">Awaaz Sahayak</span>
           </div>
 
           <!-- Assistant Voice Response Bubble (TTS) -->
-          <div id="response-box" class="mt-4 bg-blue-50/80 border border-blue-200/70 rounded-xl p-4 text-left hidden">
-            <div class="flex items-center justify-between text-xs font-bold text-blue-800 mb-1">
+          <div id="response-box" class="mt-4 bg-blue-50/90 border border-blue-200 rounded-xl p-4 text-left hidden">
+            <div class="flex items-center justify-between text-xs font-bold text-blue-900 mb-1.5">
               <span class="flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
                 </svg>
-                APNA SPOKEN CONFIRMATION (VERBA-TTS HINDI)
+                APNA KA JAWAB (SPOKEN RESPONSE)
               </span>
-              <button onclick="replayTTS()" class="text-blue-600 hover:text-blue-800 text-xs font-semibold flex items-center gap-1">
-                🔊 Listen Again
+              <button onclick="replayTTS()" class="text-blue-700 hover:text-blue-900 text-xs font-bold flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-blue-200 shadow-2xs">
+                🔊 Dobara Sunein
               </button>
             </div>
-            <p id="spoken-text" class="text-sm font-semibold text-slate-800 leading-relaxed"></p>
+            <p id="spoken-text" class="text-sm font-semibold text-slate-900 leading-relaxed"></p>
           </div>
 
         </div>
 
       </div>
 
-      <!-- ================= RIGHT SIDEBAR: CAREGIVER SAFETY NET ================= -->
+      <!-- ================= RIGHT SIDEBAR: PARIVAAR SURAKSHA NET ================= -->
       <div class="lg:col-span-4 space-y-6">
 
         <!-- Sidebar Card 1: User / Caregiver Profile -->
@@ -405,22 +405,22 @@
               </div>
             </div>
             <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Registered
+              Parivaar Net Active
             </span>
           </div>
 
           <div class="pt-3 border-t border-gray-100 space-y-2">
             <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-500">Linked Household:</span>
-              <span class="font-bold text-slate-800">Parents (Lucknow)</span>
+              <span class="text-slate-500">Ghar Ka Pata:</span>
+              <span class="font-bold text-slate-800">Lucknow (Mata-Pita)</span>
             </div>
             <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-500">Swiggy Money Wallet:</span>
-              <span class="font-bold text-emerald-600">₹1,240 Active</span>
+              <span class="text-slate-500">Swiggy Wallet:</span>
+              <span class="font-bold text-emerald-600">₹1,240 Chalu Hai</span>
             </div>
             <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-500">Caregiver Escalation:</span>
-              <span class="font-bold text-slate-800">WhatsApp Enabled</span>
+              <span class="text-slate-500">Bade Order Alert:</span>
+              <span class="font-bold text-slate-800">Beta Ko WhatsApp Soochana</span>
             </div>
           </div>
         </div>
@@ -429,11 +429,11 @@
         <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-gray-100">
             <div>
-              <div class="text-sm font-bold text-slate-900">Household Staples</div>
-              <div class="text-[11px] text-slate-500">Real-time pantry stock status</div>
+              <div class="text-sm font-bold text-slate-900">Ghar Ka Samaan (Pantry)</div>
+              <div class="text-[11px] text-slate-500">Rojana ke zaroori samaan ka hisaab</div>
             </div>
-            <span class="text-[10px] font-bold text-slate-500 bg-gray-100 px-2 py-0.5 rounded">
-              Memory Cache
+            <span class="text-[10px] font-bold text-slate-600 bg-gray-100 px-2 py-0.5 rounded">
+              Stock Status
             </span>
           </div>
 
@@ -441,8 +441,8 @@
             <table class="w-full text-left text-xs">
               <thead>
                 <tr class="text-slate-400 border-b border-gray-100">
-                  <th class="pb-2 font-semibold">Item</th>
-                  <th class="pb-2 font-semibold">Status</th>
+                  <th class="pb-2 font-semibold">Samaan</th>
+                  <th class="pb-2 font-semibold">Sthiti</th>
                 </tr>
               </thead>
               <tbody id="inventory-tbody" class="divide-y divide-gray-100 text-slate-700">
@@ -458,18 +458,18 @@
         <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-gray-100">
             <div>
-              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">UP NEXT / ACTIVITY</div>
-              <div class="text-sm font-bold text-slate-900 mt-0.5">Recent Voice Orders</div>
+              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">HAAL KI ACTIVITY</div>
+              <div class="text-sm font-bold text-slate-900 mt-0.5">Haal Ke Orders (Recent Orders)</div>
             </div>
-            <span class="text-[11px] font-semibold text-blue-600">Guardrail Audit</span>
+            <span class="text-[11px] font-semibold text-blue-600">Turant Delivery</span>
           </div>
 
           <div class="relative timeline-line space-y-4 pl-6 text-xs">
             
             <div class="relative">
               <div class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-blue-600 ring-4 ring-blue-100"></div>
-              <div class="font-bold text-slate-800">Ready for Spoken Order</div>
-              <div class="text-slate-500 text-[11px]">Dynamic spend limit: ₹500</div>
+              <div class="font-bold text-slate-800">Aapke Aadesh Ke Liye Taiyaar</div>
+              <div class="text-slate-500 text-[11px]">₹500 tak turant bina rukawat</div>
             </div>
 
             <div id="orders-timeline-container" class="space-y-4">
@@ -576,11 +576,11 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-gray-200 mt-12 py-6 text-center text-xs text-slate-500">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div>Apna (अपना) · Build for Bharat 2026 · Everyday Access for Elders</div>
-      <div class="flex items-center gap-4 text-slate-400">
-        <span>Swiggy MCP Sandbox</span>
+      <div>Apna (अपना) · Ghar ke bujurgon ke liye aasan voice grocery saathi</div>
+      <div class="flex items-center gap-4 text-slate-500 font-medium">
+        <span>Swiggy Instamart Delivery</span>
         <span>•</span>
-        <span>Verba-TTS Local Indic Engine (7.6MB)</span>
+        <span>24x7 Parivaar Suraksha Net</span>
       </div>
     </div>
   </footer>
@@ -614,15 +614,15 @@
 
       if (state === 'idle') {
         if (badge) {
-          badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-gray-200/80 shadow-xs transition-all';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span> Tap Orb to Speak';
+          badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-800 border border-gray-200/90 shadow-xs transition-all';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span> Boliye, Hum Sun Rahe Hain';
         }
         if (eq) eq.classList.add('opacity-0');
         if (micBadge) micBadge.className = 'absolute bottom-1 right-1 w-9 h-9 rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center text-white group-hover:bg-blue-600 transition-colors';
       } else if (state === 'listening') {
         if (badge) {
           badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 animate-pulse transition-all';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span> Sun Raha Hoon... (Speak Now)';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span> Sun Raha Hoon... (Boliye)';
         }
         if (eq) eq.classList.remove('opacity-0');
         if (micBadge) micBadge.className = 'absolute bottom-1 right-1 w-9 h-9 rounded-full bg-blue-600 border-2 border-white shadow-md flex items-center justify-center text-white animate-pulse transition-colors';
@@ -856,12 +856,9 @@
         const readyRes = await fetch('/readyz');
         const readyJson = await readyRes.json();
         const badge = document.getElementById('db-status-badge');
-        if (readyJson.supabaseDbConnected) {
-          badge.className = 'flex items-center gap-1.5 font-semibold text-emerald-700';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Wispr Flow + Supabase Active';
-        } else {
-          badge.className = 'flex items-center gap-1.5 font-semibold text-emerald-700';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Wispr Flow + Verba-TTS Active';
+        if (badge) {
+          badge.className = 'flex items-center gap-1.5 font-bold text-emerald-700';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Awaaz Chalu Hai (Voice Ready)';
         }
       } catch (e) {
         console.error(e);
@@ -875,15 +872,21 @@
         if (invJson.data && invJson.data.length > 0) {
           tbody.innerHTML = invJson.data.map(item => {
             let statusColor = 'text-emerald-700 bg-emerald-50 border-emerald-200';
-            if (item.status === 'OUT_OF_STOCK') statusColor = 'text-rose-700 bg-rose-50 border-rose-200';
-            else if (item.status === 'RUNNING_LOW') statusColor = 'text-amber-700 bg-amber-50 border-amber-200';
+            let statusLabel = 'Ghar Par Hai';
+            if (item.status === 'OUT_OF_STOCK') {
+              statusColor = 'text-rose-700 bg-rose-50 border-rose-200';
+              statusLabel = 'Khatam Ho Gaya';
+            } else if (item.status === 'RUNNING_LOW') {
+              statusColor = 'text-amber-700 bg-amber-50 border-amber-200';
+              statusLabel = 'Kam Bacha Hai';
+            }
 
             return `
               <tr class="hover:bg-gray-50/70 transition">
-                <td class="py-2.5 font-medium text-slate-800">${item.itemName}</td>
+                <td class="py-2.5 font-semibold text-slate-900">${item.itemName}</td>
                 <td class="py-2.5">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${statusColor}">
-                    ${item.status}
+                  <span class="px-2.5 py-0.5 rounded text-[11px] font-bold border ${statusColor}">
+                    ${statusLabel}
                   </span>
                 </td>
               </tr>
@@ -906,14 +909,14 @@
             const badgeClass = isApproved 
               ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
               : 'bg-amber-50 text-amber-700 border-amber-200';
-            const statusLabel = isApproved ? 'Placed on Instamart' : 'WhatsApp Approval Sent';
+            const statusLabel = isApproved ? 'Ghar Pahunch Raha Hai (15-20 min)' : 'Beta Ko WhatsApp Soochana Bheji';
 
             return `
               <div class="relative">
                 <div class="absolute -left-6 top-1 w-3 h-3 rounded-full ${dotClass} ring-4"></div>
                 <div class="flex items-center justify-between">
                   <span class="font-bold text-slate-800">₹${ord.totalAmount} · ${ord.source || 'INSTAMART'}</span>
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">
                     ${statusLabel}
                   </span>
                 </div>
