@@ -1,0 +1,17 @@
+services:
+  apna-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: apna-elder-assistant
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - SWIGGY_MCP_MODE=mock
+      - DEFAULT_HOUSEHOLD_ID=default_household
+      - DEFAULT_APPROVAL_LIMIT=500
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - DATABASE_URL=${DATABASE_URL:-}
+    restart: unless-stopped

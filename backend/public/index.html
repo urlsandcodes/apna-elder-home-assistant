@@ -22,17 +22,21 @@
     <header class="flex flex-col md:flex-row items-start md:items-center justify-between pb-6 border-b border-slate-800 gap-4">
       <div>
         <div class="flex items-center gap-3">
-          <span class="text-3xl">🔔</span>
-          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Serene Bell Server Playground</h1>
+          <span class="text-3xl">🧡</span>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Apna <span class="text-orange-400 font-normal text-lg">| अपना</span></h1>
         </div>
-        <p class="text-slate-400 mt-1">Live Voice Testing & Supabase Inventory Sync</p>
+        <p class="text-slate-400 mt-1">Voice-First Everyday Access for Elders with Remote Caregiver Safety Net</p>
       </div>
       <div class="flex items-center gap-3">
-        <span id="db-status-badge" class="px-3 py-1 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          Checking Supabase...
+        <span id="db-status-badge" class="px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Ready (Zero-Config Active)
         </span>
         <button onclick="refreshData()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">
+          🔄 Refresh
+        </button>
+      </div>
+    </header>
           🔄 Refresh
         </button>
       </div>
@@ -75,13 +79,13 @@
         <!-- Quick Hindi / Hinglish Test Pills -->
         <div class="w-full mt-4 flex flex-wrap gap-2 justify-center">
           <button onclick="quickTest('Beta doodh khatam ho gaya hai')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
-            🥛 "Beta doodh khatam ho gaya"
+            🥛 "Beta doodh khatam ho gaya" (&le;₹500)
           </button>
-          <button onclick="quickTest('Atta aur bread nahi hai')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
-            🍞 "Atta aur bread nahi hai"
+          <button onclick="quickTest('Dolo 650 mangwa do sar dard hai')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
+            💊 "Dolo 650 mangwa do" (Medicine)
           </button>
-          <button onclick="quickTest('Swiggy se dal makhani manga do')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
-            🍛 "Swiggy se dal makhani manga do"
+          <button onclick="quickTest('Party ke liye 4 dal makhani aur 6 paneer manga do')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
+            ⚠️ "Party khana mangwa do" (&gt;₹500 Approval)
           </button>
         </div>
 
@@ -449,6 +453,31 @@
                     ${item.status}
                   </span>
                 </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      // 3. Fetch Orders
+      try {
+        const ordRes = await fetch('/api/v1/orders');
+        const ordJson = await ordRes.json();
+        const tbody = document.getElementById('orders-tbody');
+        if (ordJson.data && ordJson.data.length > 0) {
+          tbody.innerHTML = ordJson.data.map(ord => {
+            const isApproved = ord.status === 'PLACED_ON_SWIGGY';
+            const statusBadge = isApproved
+              ? '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Placed</span>'
+              : '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">Needs Approval</span>';
+
+            return `
+              <tr class="hover:bg-slate-700/30">
+                <td class="py-2.5 font-medium">${ord.source || 'INSTAMART'}</td>
+                <td class="py-2.5 font-bold text-white">₹${ord.totalAmount}</td>
+                <td class="py-2.5">${statusBadge}</td>
               </tr>
             `;
           }).join('');

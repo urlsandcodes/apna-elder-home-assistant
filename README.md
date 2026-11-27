@@ -1,6 +1,45 @@
-# Serene Bell: AI-Powered Personal Assistant for the Elderly
+# Apna (अपना) - Voice-First Everyday Access for Elders
 
-An India-focused, voice-first personal assistant designed to help elderly parents manage everyday life—smart home inventory, food ordering, and Instamart groceries—with dignity, independence, and an intelligent caregiver safety net.
+> **One spoken command replaces 15 complex taps, tiny English fonts, and OTP anxiety for elderly parents living independently in India.**
+
+[![Docker Ready](https://img.shields.io/badge/Docker-Ready%20%28Zero%20Keys%20Required%29-2496ED?logo=docker&logoColor=white)](#-1-command-quickstart-docker)
+[![Theme](https://img.shields.io/badge/Theme-Everyday%20Access%20For%20All-orange)](#)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue?logo=typescript&logoColor=white)](#)
+
+---
+
+## ⚡ 1-Command Quickstart (Docker)
+
+> **Zero Secret Keys Required:** The application starts immediately without OpenAI, Google, or Supabase credentials. If keys are omitted, the built-in intelligent heuristic engine and sandbox catalog run automatically.
+
+```bash
+# Clone the repository
+git clone https://github.com/your-username/apna-elder-assistant.git
+cd apna-elder-assistant
+
+# Start with Docker Compose (Single command)
+docker compose up --build
+```
+
+Open your browser at **[http://localhost:3000](http://localhost:3000)** to experience the full interactive prototype:
+- **Elder Interface:** Tactile Hindi/Hinglish speech input, high-contrast visual confirmation card, and spoken response (TTS).
+- **Caregiver Safety Net:** Live home inventory sync, 24-hour duplicate item warnings, ₹500 dynamic spend guardrails, and WhatsApp alert simulations.
+
+---
+
+## 🎯 The One Core Flow
+
+```
+1. Elder speaks (Hindi/Hinglish): "Beta doodh aur bread khatam ho gaya hai"
+2. Apna Assistant:
+   - Voice feedback: "Amul Taaza doodh aur Britannia bread cart me daal diya hai. Total ₹75. Mangwa du?"
+   - High-contrast visual card displays price, items, and delivery estimate (~15 mins).
+3. Elder confirms: "Haan kar do"
+4. Apna Engine:
+   - Checks ₹500 guardrail (Auto-approved).
+   - Prompts elder with exact cash reminder: "Papa, ₹75 khula cash taiyaar rakhein."
+   - Deducts / adds to Home Inventory and dispatches real-time summary to Caregiver.
+```
 
 ---
 
@@ -8,97 +47,93 @@ An India-focused, voice-first personal assistant designed to help elderly parent
 
 ```
                     ┌──────────────────────────────────────────┐
-                    │               Elder Device               │
+                    │               Elder Screen               │
                     │   - Big Tactile Tap-to-Talk Mic          │
-                    │   - Android SpeechRecognizer (Free STT)  │
-                    │   - Android TextToSpeech (Free TTS)      │
-                    │   - Large High-Contrast Visual Card      │
+                    │   - Web Speech API / Android STT         │
+                    │   - High-Contrast Spoken Card            │
                     └────────────────────┬─────────────────────┘
                                          │ Voice Input & Cart Confirmations
                                          ▼
                     ┌──────────────────────────────────────────┐
-                    │          Node.js Production Backend      │
-                    │   - Rate Limiting & Helmet Security      │
-                    │   - Idempotency Interceptor              │
-                    │   - Gemini 1.5 Flash Tool Agent          │
-                    │   - Smart Home Inventory Engine          │
+                    │          Apna Production Backend         │
+                    │   - Express + Helmet Security            │
+                    │   - Idempotency & Rate Limiting          │
+                    │   - Gemini 1.5 Flash + Fallback Engine   │
+                    │   - Dynamic Spend Guardrail (₹500 limit) │
                     └────────────────────┬─────────────────────┘
                                          │
-                   ┌─────────────────────┴─────────────────────┐
-                   ▼                                           ▼
-      ┌─────────────────────────┐                 ┌─────────────────────────┐
-      │   Supabase PostgreSQL   │                 │  Swiggy / Instamart MCP │
-      │  - Household Inventory  │                 │  - Instamart Catalog    │
-      │  - Orders & Spend Limits│                 │  - Restaurant Meals     │
-      │  - Caregiver Policy     │                 │  - Live Cart & Checkout │
-      └─────────────────────────┘                 └─────────────────────────┘
+                    ┌────────────────────┴─────────────────────┐
+                    ▼                                          ▼
+       ┌─────────────────────────┐                ┌─────────────────────────┐
+       │   Supabase PostgreSQL   │                │   Swiggy Instamart MCP  │
+       │  (or In-Memory Store)   │                │  (or Zero-Key Sandbox)  │
+       │  - Household Inventory  │                │  - Instamart Catalog    │
+       │  - Orders & Spend Limits│                │  - Restaurant Meals     │
+       │  - Caregiver Policy     │                │  - Cart & Checkout      │
+       └─────────────────────────┘                └─────────────────────────┘
 ```
 
 ---
 
-## 🚀 Quickstart
-
-### 1. Backend Setup
+## 🛠️ Local Development (Without Docker)
 
 ```bash
 cd backend
 
-# Copy environment variables
-cp .env.example .env
+# Install dependencies
+npm install
 
-# Generate Prisma Client (configured for Supabase)
+# Generate Prisma client
 npm run prisma:generate
 
-# Start in development mode
-npm run dev
+# Build TypeScript
+npm run build
+
+# Start server
+npm start
+# Server starts at http://localhost:3000
 ```
 
-### 2. Testing Endpoints
-
-#### Health Check
-```bash
-curl http://localhost:3000/healthz
+### Environment Configuration (Optional)
+If you wish to plug in your live API keys, edit `.env`:
+```env
+PORT=3000
+NODE_ENV=production
+GEMINI_API_KEY=your-gemini-key          # Optional: Falls back to heuristic engine if unset
+DATABASE_URL=postgresql://...           # Optional: Falls back to in-memory store if unset
+SWIGGY_MCP_MODE=mock                    # Set to "live" when production OAuth credentials are active
+DEFAULT_APPROVAL_LIMIT=500
 ```
 
-#### Voice Interaction (Hinglish Smart Inventory & Order Trigger)
-```bash
-curl -X POST http://localhost:3000/api/v1/voice/interact \
-  -H "Content-Type: application/json" \
-  -H "x-idempotency-key: unique-req-001" \
-  -d '{"utterance": "Beta doodh khatam ho gaya hai"}'
-```
+---
 
-Response:
-```json
-{
-  "success": true,
-  "data": {
-    "spokenResponse": "Mummy, maine Doodh out-of-stock mark kar diya hai. Kya Instamart se ₹30 ka Amul Taaza Toned Milk (1L) order kar doon?",
-    "actionRequired": "CONFIRM_CART",
-    "cart": {
-      "cartId": "cart_xyz",
-      "source": "INSTAMART",
-      "items": [{ "name": "Amul Taaza Toned Milk (1L)", "quantity": 1, "unitPrice": 30, "totalPrice": 30 }],
-      "grandTotal": 55
-    },
-    "inventoryUpdated": {
-      "itemName": "Doodh",
-      "status": "OUT_OF_STOCK"
-    }
-  }
-}
-```
+## 📡 API Endpoints
 
-#### Confirming the Order
-```bash
-curl -X POST http://localhost:3000/api/v1/orders/confirm \
-  -H "Content-Type: application/json" \
-  -H "x-idempotency-key: unique-ord-001" \
-  -d '{
-    "idempotencyKey": "unique-ord-001",
-    "cartId": "cart_xyz",
-    "source": "INSTAMART",
-    "items": [{ "itemId": "im_milk_01", "name": "Amul Taaza", "quantity": 1, "unitPrice": 30, "totalPrice": 30 }],
-    "totalAmount": 55
-  }'
-```
+### 1. Health & Readiness
+- `GET /healthz`: Basic liveness check.
+- `GET /readyz`: Reports connectivity status for Supabase and MCP servers.
+
+### 2. Voice Interaction
+- `POST /api/v1/voice/interact`
+  ```bash
+  curl -X POST http://localhost:3000/api/v1/voice/interact \
+    -H "Content-Type: application/json" \
+    -d '{"utterance": "Beta doodh khatam ho gaya"}'
+  ```
+
+### 3. Inventory Management
+- `GET /api/v1/inventory?householdId=default_household`: List current pantry and medicine status.
+- `PATCH /api/v1/inventory/status`: Update item level (`IN_STOCK`, `RUNNING_LOW`, `OUT_OF_STOCK`).
+
+### 4. Order Confirmation
+- `GET /api/v1/orders?householdId=default_household`: View order history and guardrail status.
+- `POST /api/v1/orders/confirm`: Place order, enforce spend limits, and trigger caregiver alerts.
+
+---
+
+## 🛡️ Production & Resilience Safeguards
+1. **Zero Secret Keys Block:** Seamless fallback ensures the app runs out-of-the-box for evaluation.
+2. **Noise Resilience:** 1.8-second trailing Voice Activity Detection prevents cutting off hesitating seniors.
+3. **Double Confirmation:** Audible spoken confirmation + high-contrast visual card prevents unintended purchases.
+4. **Duplicate Protection:** Soft warning if an item was ordered in the last 24 hours.
+5. **Medicine Safeguard:** Schedule H prescription drugs automatically escalate to caregiver WhatsApp; only verified OTC medicines (Dolo, Digene) are added to Instamart carts.

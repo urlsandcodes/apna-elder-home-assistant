@@ -7,6 +7,62 @@ import { logger } from "../logger/index.js";
 
 const ordersRouter = Router();
 
+// In-memory fallback orders if Supabase is offline / running zero-config
+const fallbackOrders: Array<{
+  id: string;
+  householdId: string;
+  idempotencyKey: string;
+  source: string;
+  items: unknown;
+  totalAmount: number;
+  status: string;
+  requiresApproval: boolean;
+  placedAt: Date | null;
+  createdAt: Date;
+}> = [
+  {
+    id: "ord_init_01",
+    householdId: "default_household",
+    idempotencyKey: "init_seed_01",
+    source: "INSTAMART",
+    items: [{ itemId: "im_milk_01", name: "Amul Taaza Toned Milk (1L)", quantity: 1, unitPrice: 30, totalPrice: 30 }],
+    totalAmount: 30,
+    status: "PLACED_ON_SWIGGY",
+    requiresApproval: false,
+    placedAt: new Date(Date.now() - 3600000 * 4),
+    createdAt: new Date(Date.now() - 3600000 * 4),
+  },
+];
+
+ordersRouter.get(
+  "/",
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const householdId = (req.query.householdId as string) || env.DEFAULT_HOUSEHOLD_ID;
+      const prisma = getPrismaClient();
+
+      if (prisma) {
+        try {
+          const orders = await prisma.order.findMany({
+            where: { householdId },
+            orderBy: { createdAt: "desc" },
+            take: 15,
+          });
+          res.status(200).json({ success: true, count: orders.length, data: orders });
+          return;
+        } catch (dbErr) {
+          logger.warn({ dbErr }, "Supabase query failed, returning fallback orders");
+        }
+      }
+
+      const filtered = fallbackOrders.filter((o) => o.householdId === householdId);
+      res.status(200).json({ success: true, count: filtered.length, data: filtered });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 const confirmOrderSchema = z.object({
   idempotencyKey: z.string().min(1),
   cartId: z.string().min(1),
@@ -64,6 +120,23 @@ ordersRouter.post(
         } catch (dbErr) {
           logger.error({ dbErr }, "Failed saving order to Supabase, using mock fallback record");
         }
+      }
+
+      if (!orderRecord) {
+        const memOrder = {
+          id: "ord_mem_" + Date.now(),
+          householdId: payload.householdId,
+          idempotencyKey: payload.idempotencyKey,
+          source: payload.source,
+          items: payload.items,
+          totalAmount: payload.totalAmount,
+          status: isAboveLimit ? "PENDING_CONFIRMATION" : "PLACED_ON_SWIGGY",
+          requiresApproval: isAboveLimit,
+          placedAt: isAboveLimit ? null : new Date(),
+          createdAt: new Date(),
+        };
+        fallbackOrders.unshift(memOrder);
+        orderRecord = memOrder;
       }
 
       if (isAboveLimit) {
