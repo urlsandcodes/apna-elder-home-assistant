@@ -11,6 +11,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().optional(),
   DIRECT_URL: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
+  WISPR_FLOW_API_KEY: z.string().optional(),
   SWIGGY_MCP_MODE: z.enum(["live", "mock"]).default("mock"),
   SWIGGY_MCP_COMMAND: z.string().optional(),
   SWIGGY_MCP_ARGS: z.string().optional(),

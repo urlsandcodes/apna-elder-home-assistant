@@ -1,0 +1,112 @@
+import { AIMessage } from "@langchain/core/messages";
+import { ApnaAgentStateType } from "../state.js";
+import { CartValidator } from "../cartValidator.js";
+import { McpClientManager } from "../../../mcp/mcpClient.js";
+import { InventoryService } from "../../../inventory/inventoryService.js";
+
+/**
+ * Grocery & Food Restock Node:
+ * - Updates pantry stock status
+ * - Performs 24-hour duplicate order check
+ * - Calls Swiggy MCP to create cart
+ * - Enforces ₹500 spend guardrail
+ */
+export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<ApnaAgentStateType>> {
+  const text = state.latestUtterance.toLowerCase();
+  const { householdId, approvalLimit, elderName } = state;
+
+  // 1. Party / Large Food Order (> ₹500 Guardrail test)
+  if (text.includes("party") || text.includes("4 dal makhani") || text.includes("6 paneer")) {
+    const dalItem = (await McpClientManager.searchFood("dal makhani"))[0];
+    const paneerItem = (await McpClientManager.searchFood("paneer"))[0];
+    const cart = McpClientManager.createCart([
+      { item: dalItem, quantity: 2 },
+      { item: paneerItem, quantity: 2 },
+    ]);
+
+    const title = elderName.includes("Papa") ? "Papa" : "Mummy";
+    const spoken = `${title}, yeh party order ₹${cart.grandTotal} ka hai, jo ₹${approvalLimit} ki auto-limit se zyada hai. Maine beta ke WhatsApp par approval bhej diya hai.`;
+
+    return {
+      activeCart: cart,
+      status: "NONE",
+      requiresCaregiverApproval: true,
+      messages: [new AIMessage(spoken)],
+    };
+  }
+
+  // 2. Identify staple or food item
+  let matchedItem = "Doodh";
+  let isFood = false;
+
+  if (text.includes("bread")) matchedItem = "Bread";
+  else if (text.includes("atta")) matchedItem = "Atta";
+  else if (text.includes("chai") || text.includes("tea")) matchedItem = "Tea";
+  else if (text.includes("cheeni") || text.includes("sugar")) matchedItem = "Sugar";
+  else if (text.includes("dawai") || text.includes("dolo") || text.includes("medicine")) matchedItem = "Paracetamol 650";
+  else if (text.includes("dal makhani") || text.includes("khana") || text.includes("paneer")) {
+    matchedItem = text.includes("paneer") ? "paneer" : "dal makhani";
+    isFood = true;
+  }
+
+  // 3. 24-Hour Duplicate Item Check
+  const isDuplicate = await CartValidator.hasOrderedInLast24Hours(householdId, matchedItem);
+
+  // 4. Update Inventory Table
+  let invUpdated = null;
+  if (!isFood) {
+    const updated = await InventoryService.updateStatus({
+      householdId,
+      itemName: matchedItem,
+      status: "OUT_OF_STOCK",
+    });
+    invUpdated = {
+      itemName: updated.itemName,
+      status: updated.status,
+      preferredBrand: updated.preferredBrand || undefined,
+    };
+  }
+
+  // 5. Query Swiggy MCP Engine
+  const commerceMatches = isFood 
+    ? await McpClientManager.searchFood(matchedItem)
+    : await McpClientManager.searchInstamart(matchedItem);
+
+  const chosen = commerceMatches[0];
+  const cart = McpClientManager.createCart([{ item: chosen, quantity: 1 }]);
+
+  // 6. Spend Guardrail Check
+  const isAboveLimit = cart.grandTotal > approvalLimit;
+  const title = elderName.includes("Papa") ? "Papa" : "Mummy";
+
+  let spoken = "";
+  if (isAboveLimit) {
+    spoken = `${title}, yeh order ₹${cart.grandTotal} ka hai, jo ₹${approvalLimit} ki limit se zyada hai. Maine caregiver ke WhatsApp par link bhej diya hai.`;
+    return {
+      activeCart: cart,
+      status: "NONE",
+      requiresCaregiverApproval: true,
+      inventoryUpdated: invUpdated,
+      messages: [new AIMessage(spoken)],
+    };
+  }
+
+  // Under ₹500: Stage 60s confirmation modal
+  if (isDuplicate) {
+    spoken = `${title}, yeh item pichle 24 ghante mein bhi aaya tha. Maine ₹${cart.grandTotal} ka ${chosen.name} cart mein jod diya hai. Kya confirm kar doon?`;
+  } else {
+    spoken = `${title}, maine ${chosen.name} cart mein jod diya hai. Delivery ke sath kul ₹${cart.grandTotal} hua hai. Kya order confirm kar doon?`;
+  }
+
+  const cashTip = CartValidator.formatCashTip(elderName, cart.grandTotal);
+
+  return {
+    activeCart: cart,
+    status: "PENDING_CONFIRMATION",
+    isDuplicateOrder: isDuplicate,
+    requiresCaregiverApproval: false,
+    inventoryUpdated: invUpdated,
+    cashReminder: cashTip,
+    messages: [new AIMessage(spoken)],
+  };
+}

@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { z } from "zod";
+import { LangGraphAgentService } from "../agent/langgraph/index.js";
 import { GeminiAgent } from "../agent/geminiAgent.js";
 import { voiceRateLimiter } from "../middleware/rateLimiter.js";
 import { idempotencyMiddleware } from "../middleware/idempotency.js";
@@ -21,7 +22,8 @@ voiceRouter.post(
     try {
       const validated = voiceInteractSchema.parse(req.body);
 
-      const result = await GeminiAgent.processUtterance({
+      // Invoke stateful LangGraph agent
+      const result = await LangGraphAgentService.processUtterance({
         utterance: validated.utterance,
         householdId: validated.householdId,
         approvalLimit: env.DEFAULT_APPROVAL_LIMIT,
