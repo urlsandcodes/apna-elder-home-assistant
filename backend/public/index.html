@@ -3,241 +3,478 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apna (अपना) - Voice-First Elder Assistant</title>
+  <title>Apna (अपना) · Build for Bharat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#0055D4',
+              hover: '#0043A8',
+              light: '#EFF6FF',
+              dark: '#0F172A',
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #F8F9FA;
+      color: #1E293B;
+    }
     .pulse-ring {
       animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.1); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.5; }
+    }
+    .timeline-line::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: #E2E8F0;
     }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen p-4 md:p-8 font-sans">
-  <div class="max-w-5xl mx-auto space-y-8">
-    
-    <!-- Header -->
-    <header class="flex flex-col md:flex-row items-start md:items-center justify-between pb-6 border-b border-slate-800 gap-4">
-      <div>
-        <div class="flex items-center gap-3">
-          <span class="text-3xl">🧡</span>
-          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Apna <span class="text-orange-400 font-normal text-lg">| अपना</span></h1>
-        </div>
-        <p class="text-slate-400 mt-1">Voice-First Everyday Access for Elders with Remote Caregiver Safety Net</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <span id="db-status-badge" class="px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Ready (Zero-Config Active)
-        </span>
-        <button onclick="refreshData()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">
-          🔄 Refresh
-        </button>
-      </div>
-    </header>
+<body class="min-h-screen antialiased flex flex-col">
 
-    <!-- Main Grid: Voice Interaction + Visual Card -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <!-- Top Navigation Bar (Matches Build for Bharat Header) -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       
-      <!-- Left: Big Voice Controller (Elder Screen Simulator) -->
-      <div class="lg:col-span-7 bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 md:p-8 flex flex-col items-center text-center shadow-xl backdrop-blur">
-        
-        <div class="w-full flex justify-between items-center text-xs font-medium text-slate-400 mb-6">
-          <span>ELDER INTERFACE SIMULATOR</span>
-          <span class="text-emerald-400 flex items-center gap-1">● Audio Ready</span>
+      <!-- Brand Logo / Title -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 font-extrabold text-xl tracking-tight text-slate-900">
+          <span>APNA</span>
+          <span class="text-orange-500 font-black text-2xl leading-none">.</span>
+        </div>
+        <div class="h-4 w-[1px] bg-gray-300"></div>
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 tracking-wide uppercase">
+          <span>Swiggy MCP</span>
+          <span class="text-gray-300">|</span>
+          <span class="text-slate-700">Build for Bharat</span>
+        </div>
+      </div>
+
+      <!-- Right Profile Pill & Status -->
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-200 rounded-full text-xs font-medium text-slate-600">
+          <span id="db-status-badge" class="flex items-center gap-1.5 font-semibold text-emerald-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Zero-Config (Local Storage)
+          </span>
         </div>
 
-        <!-- Big Tactile Mic Button -->
-        <div class="relative my-4">
-          <button id="mic-btn" onclick="toggleListening()" class="relative z-10 w-28 h-28 md:w-32 md:h-32 rounded-full bg-gradient-to-tr from-orange-500 to-amber-400 hover:from-orange-600 hover:to-amber-500 shadow-lg shadow-orange-500/30 flex items-center justify-center transition transform active:scale-95 text-white">
-            <svg id="mic-icon" class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+        <!-- Caregiver Avatar Pill -->
+        <div class="flex items-center gap-2.5 pl-2 border-l border-gray-200">
+          <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-xs">
+            S
+          </div>
+          <div class="hidden md:block text-left">
+            <div class="text-xs font-bold text-slate-800 leading-none">Shivam Sheoran</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">Caregiver (Remote)</div>
+          </div>
+          <button onclick="refreshData()" title="Refresh Data" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-gray-100 rounded-lg transition ml-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
           </button>
-          <div id="mic-ring" class="hidden absolute inset-0 rounded-full bg-orange-400/30 pulse-ring"></div>
-        </div>
-
-        <p id="mic-status" class="text-sm font-medium text-slate-300 mt-2">Tap Mic to Speak (or type below)</p>
-        <p class="text-xs text-slate-500 mt-1">Native Browser Voice Typing in Hindi / Hinglish / English</p>
-
-        <!-- Utterance Input (for testing typing as well) -->
-        <div class="w-full mt-6 flex gap-2">
-          <input id="text-input" type="text" placeholder="e.g. Beta doodh khatam ho gaya" 
-            onkeydown="if(event.key==='Enter') sendUtterance()"
-            class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 text-sm">
-          <button onclick="sendUtterance()" class="px-5 py-3 bg-orange-500 hover:bg-orange-600 text-white font-medium rounded-xl text-sm transition">
-            Send
-          </button>
-        </div>
-
-        <!-- Quick Hindi / Hinglish Test Pills -->
-        <div class="w-full mt-4 flex flex-wrap gap-2 justify-center">
-          <button onclick="quickTest('Beta doodh khatam ho gaya hai')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
-            🥛 "Beta doodh khatam ho gaya" (&le;₹500)
-          </button>
-          <button onclick="quickTest('Dolo 650 mangwa do sar dard hai')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
-            💊 "Dolo 650 mangwa do" (Medicine)
-          </button>
-          <button onclick="quickTest('Party ke liye 4 dal makhani aur 6 paneer manga do')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
-            ⚠️ "Party khana mangwa do" (&gt;₹500 Approval)
-          </button>
-        </div>
-
-        <!-- Assistant Voice Reply Box -->
-        <div id="response-box" class="w-full mt-6 bg-slate-900/60 border border-slate-800 rounded-xl p-4 text-left hidden">
-          <div class="flex items-center justify-between text-xs text-amber-400 font-semibold mb-1">
-            <span>🗣️ ASSISTANT SPOKEN REPLY (TTS)</span>
-            <button onclick="replayTTS()" class="text-slate-400 hover:text-white">🔊 Replay</button>
-          </div>
-          <p id="spoken-text" class="text-base text-slate-200 leading-relaxed font-medium"></p>
         </div>
 
       </div>
+    </div>
+  </header>
 
-      <!-- Right: Real-time Visual Confirmation Card & Safety Engine -->
-      <div class="lg:col-span-5 flex flex-col gap-6">
-        
-        <!-- Cart & Confirmation Card -->
-        <div id="card-container" class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 shadow-xl backdrop-blur">
-          <h2 class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Dual Visual Confirmation Card</h2>
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- ================= LEFT COLUMN: CORE FLOW & INTERACTION ================= -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Main Hero Card (Matches Hackathon Submission Banner) -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8 relative overflow-hidden border-t-4 border-t-blue-600">
           
-          <div id="empty-card" class="text-center py-12 text-slate-500 text-sm">
-            <svg class="w-12 h-12 mx-auto mb-2 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <!-- Top Tag & Countdown Info -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-6 border-b border-gray-100">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                ROUND 2 · LIVE MVP PROTOTYPE
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <span>Auto-Approval Guardrail</span>
+              <span class="bg-gray-100 text-slate-700 px-2 py-0.5 rounded font-mono font-bold">≤ ₹500</span>
+            </div>
+          </div>
+
+          <!-- Hero Content & Voice Box -->
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            
+            <div class="md:col-span-7 space-y-3">
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Build a working <span class="text-blue-600">voice-first</span> assistant for Bharat.
+              </h1>
+              <p class="text-sm text-slate-500 leading-relaxed">
+                One core flow that works end to end. Not a full product. Speak naturally in Hindi or Hinglish—Apna restocks daily essentials without typing, tapping, or OTP anxiety.
+              </p>
+              
+              <div class="pt-2 flex items-center gap-3">
+                <button onclick="toggleListening()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                  </svg>
+                  <span>Start voice request →</span>
+                </button>
+                <span class="text-xs font-medium text-emerald-600 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Audio Ready
+                </span>
+              </div>
+            </div>
+
+            <!-- Stylized Mic Illustration Card (Matches portal graphic) -->
+            <div class="md:col-span-5 bg-gradient-to-tr from-blue-50 to-indigo-50/70 border border-blue-100 rounded-2xl p-6 flex flex-col items-center justify-center text-center relative">
+              <div class="relative my-2">
+                <button id="mic-btn" onclick="toggleListening()" class="relative z-10 w-20 h-20 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-lg shadow-slate-900/10 transition transform active:scale-95">
+                  <svg id="mic-icon" class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                  </svg>
+                </button>
+                <div id="mic-ring" class="hidden absolute inset-0 rounded-2xl bg-blue-500/20 pulse-ring"></div>
+              </div>
+              <div id="mic-status" class="text-xs font-bold text-slate-700 mt-2">Tap Mic or Type Below</div>
+              <div class="text-[11px] text-slate-500">Hindi · Hinglish · English</div>
+            </div>
+
+          </div>
+
+          <!-- Spoken Utterance Manual Fallback Input -->
+          <div class="mt-6 pt-6 border-t border-gray-100">
+            <div class="flex gap-2">
+              <input id="text-input" type="text" placeholder="Or type your voice request: e.g. Beta doodh aur bread khatam ho gaya" 
+                onkeydown="if(event.key==='Enter') sendUtterance()"
+                class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+              <button onclick="sendUtterance()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl transition shadow-sm">
+                Send
+              </button>
+            </div>
+          </div>
+
+          <!-- Assistant Voice Response Bubble (TTS) -->
+          <div id="response-box" class="mt-4 bg-blue-50/80 border border-blue-200/70 rounded-xl p-4 text-left hidden">
+            <div class="flex items-center justify-between text-xs font-bold text-blue-800 mb-1">
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                </svg>
+                APNA SPOKEN CONFIRMATION (HINDI TTS)
+              </span>
+              <button onclick="replayTTS()" class="text-blue-600 hover:text-blue-800 text-xs font-semibold flex items-center gap-1">
+                🔊 Listen Again
+              </button>
+            </div>
+            <p id="spoken-text" class="text-sm font-semibold text-slate-800 leading-relaxed"></p>
+          </div>
+
+        </div>
+
+        <!-- Section: Pick One Theme / Test Prompts (Matches Hackathon 5 Themes Layout) -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8">
+          <div class="flex justify-between items-center mb-1">
+            <h2 class="text-base font-bold text-slate-900">Pick one staple or test intent</h2>
+            <span class="text-xs text-slate-400">Tap to simulate speaking</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Test how Apna resolves natural Hindi voice requests with intelligent Swiggy Instamart carts:</p>
+          
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+            
+            <!-- Item 1: Milk -->
+            <button onclick="quickTest('Beta doodh khatam ho gaya hai')" class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/40 text-center transition group bg-white shadow-xs">
+              <span class="text-2xl mb-1.5 group-hover:scale-110 transition transform">🥛</span>
+              <span class="text-xs font-bold text-slate-800">Milk (Doodh)</span>
+              <span class="text-[10px] text-slate-500 font-medium mt-0.5">≤ ₹500 Auto</span>
+            </button>
+
+            <!-- Item 2: Bread & Atta -->
+            <button onclick="quickTest('Atta aur bread nahi hai')" class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/40 text-center transition group bg-white shadow-xs">
+              <span class="text-2xl mb-1.5 group-hover:scale-110 transition transform">🍞</span>
+              <span class="text-xs font-bold text-slate-800">Bread & Atta</span>
+              <span class="text-[10px] text-slate-500 font-medium mt-0.5">Kitchen staple</span>
+            </button>
+
+            <!-- Item 3: Medicine -->
+            <button onclick="quickTest('Dolo 650 mangwa do sar dard hai')" class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/40 text-center transition group bg-white shadow-xs">
+              <span class="text-2xl mb-1.5 group-hover:scale-110 transition transform">💊</span>
+              <span class="text-xs font-bold text-slate-800">Dolo 650</span>
+              <span class="text-[10px] text-slate-500 font-medium mt-0.5">OTC Medicine</span>
+            </button>
+
+            <!-- Item 4: Dal Makhani Food -->
+            <button onclick="quickTest('Swiggy se dal makhani manga do')" class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/40 text-center transition group bg-white shadow-xs">
+              <span class="text-2xl mb-1.5 group-hover:scale-110 transition transform">🍛</span>
+              <span class="text-xs font-bold text-slate-800">Food Order</span>
+              <span class="text-[10px] text-slate-500 font-medium mt-0.5">Hot meal</span>
+            </button>
+
+            <!-- Item 5: Party Khana > 500 Approval -->
+            <button onclick="quickTest('Party ke liye 4 dal makhani aur 6 paneer manga do')" class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:border-amber-500 hover:bg-amber-50/40 text-center transition group bg-white shadow-xs">
+              <span class="text-2xl mb-1.5 group-hover:scale-110 transition transform">⚠️</span>
+              <span class="text-xs font-bold text-slate-800">Large Order</span>
+              <span class="text-[10px] text-amber-600 font-bold mt-0.5">> ₹500 Alert</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Section: Visual Confirmation Card (Dynamic Order Flow) -->
+        <div id="card-container" class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8">
+          <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Dual Visual Confirmation Card</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Elder high-contrast confirmation & live Swiggy Instamart cart</p>
+            </div>
+            <span id="card-eta" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+              ⚡ ~15 mins delivery
+            </span>
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-card" class="text-center py-10 text-slate-400">
+            <svg class="w-10 h-10 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
             </svg>
-            Speak or send an order request to see the live high-contrast confirmation card here.
+            <div class="text-xs font-semibold text-slate-500">No active cart proposal</div>
+            <div class="text-[11px] text-slate-400 mt-1">Speak into the mic above or click a staple prompt to generate an order.</div>
           </div>
 
-          <div id="active-card" class="hidden space-y-4">
-            <div class="flex justify-between items-start border-b border-slate-700 pb-3">
-              <div>
-                <span id="card-source-badge" class="px-2.5 py-0.5 rounded text-xs font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                  INSTAMART
-                </span>
-                <h3 id="card-title" class="text-lg font-bold text-white mt-1">Proposed Order</h3>
-              </div>
-              <span id="card-eta" class="text-xs text-emerald-400 font-medium bg-emerald-500/10 px-2 py-1 rounded">
-                ⚡ ~15 mins
+          <!-- Active Card State -->
+          <div id="active-card" class="hidden space-y-4 pt-4">
+            <div class="flex items-center justify-between">
+              <span id="card-source-badge" class="px-2.5 py-0.5 rounded text-xs font-bold bg-orange-50 text-orange-600 border border-orange-200 uppercase">
+                INSTAMART
               </span>
+              <span class="text-xs text-slate-500 font-medium">Auto-matched with preferred brand</span>
             </div>
 
             <!-- Items list -->
-            <div id="card-items" class="space-y-2 text-sm"></div>
+            <div id="card-items" class="divide-y divide-gray-100 text-sm"></div>
 
-            <!-- Price Breakdown -->
-            <div class="border-t border-slate-700 pt-3 space-y-1 text-xs text-slate-400">
+            <!-- Pricing calculation -->
+            <div class="bg-gray-50 rounded-xl p-4 space-y-1.5 text-xs text-slate-600 border border-gray-100">
               <div class="flex justify-between">
-                <span>Subtotal</span>
-                <span id="card-subtotal" class="text-slate-200">₹0</span>
+                <span>Items Subtotal</span>
+                <span id="card-subtotal" class="font-semibold text-slate-800">₹0</span>
               </div>
               <div class="flex justify-between">
-                <span>Delivery Fee</span>
-                <span id="card-delivery" class="text-slate-200">₹0</span>
+                <span>Delivery & Packaging</span>
+                <span id="card-delivery" class="font-semibold text-slate-800">₹0</span>
               </div>
-              <div class="flex justify-between text-base font-bold text-white pt-1 border-t border-slate-700/50">
+              <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-gray-200">
                 <span>Grand Total</span>
-                <span id="card-grandtotal" class="text-emerald-400">₹0</span>
+                <span id="card-grandtotal" class="text-blue-600">₹0</span>
               </div>
             </div>
 
             <!-- Action Button -->
-            <button id="confirm-btn" onclick="executeOrderConfirmation()" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-bold rounded-xl text-base shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
-              <span>✅ Confirm & Place Order</span>
+            <button id="confirm-btn" onclick="executeOrderConfirmation()" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span>Confirm & Place Order →</span>
             </button>
           </div>
         </div>
 
-        <!-- Safety Guardrail Policy Info -->
-        <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-4 text-xs text-slate-400 space-y-1.5">
-          <div class="font-semibold text-slate-300 flex items-center gap-1.5">
-            <span>🛡️ Active Safety Policy</span>
+        <!-- Section: What You Submit / 4 Core Pillars (Matches Portal 4 Pillars) -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8">
+          <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+            <h2 class="text-base font-bold text-slate-900">What makes this prototype work</h2>
+            <span class="text-xs font-semibold text-blue-600">Hackathon Compliance</span>
           </div>
-          <div>• Orders <strong>&le; ₹500</strong>: Elder can tap "Confirm & Place Order" immediately.</div>
-          <div>• Orders <strong>&gt; ₹500</strong>: Blocked from direct checkout; dispatches approval alert to Caregiver WhatsApp.</div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+            
+            <div class="bg-gray-50/70 border border-gray-200/80 rounded-xl p-4 space-y-2">
+              <div class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">1</div>
+              <div class="text-xs font-bold text-slate-900">Hindi/Hinglish STT</div>
+              <div class="text-[11px] text-slate-500 leading-snug">VAD tuned with 1.8s silence window to prevent cutting off elders mid-thought.</div>
+            </div>
+
+            <div class="bg-gray-50/70 border border-gray-200/80 rounded-xl p-4 space-y-2">
+              <div class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">2</div>
+              <div class="text-xs font-bold text-slate-900">Swiggy MCP Engine</div>
+              <div class="text-[11px] text-slate-500 leading-snug">Canonical grocery resolution from dark store pods with exact pricing.</div>
+            </div>
+
+            <div class="bg-gray-50/70 border border-gray-200/80 rounded-xl p-4 space-y-2">
+              <div class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">3</div>
+              <div class="text-xs font-bold text-slate-900">₹500 Spend Policy</div>
+              <div class="text-[11px] text-slate-500 leading-snug">Orders ≤ ₹500 auto-confirm with loose cash advice; > ₹500 triggers WhatsApp link.</div>
+            </div>
+
+            <div class="bg-gray-50/70 border border-gray-200/80 rounded-xl p-4 space-y-2">
+              <div class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">4</div>
+              <div class="text-xs font-bold text-slate-900">Zero-Key Docker</div>
+              <div class="text-[11px] text-slate-500 leading-snug">Starts with 1 command (`docker compose up`) without any external secret keys.</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= RIGHT SIDEBAR: CAREGIVER SAFETY NET ================= -->
+      <div class="lg:col-span-4 space-y-6">
+
+        <!-- Sidebar Card 1: User / Caregiver Profile (Matches "Your entry" / "Shivam Sheoran") -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 font-extrabold flex items-center justify-center text-sm">
+                S
+              </div>
+              <div>
+                <div class="text-sm font-bold text-slate-900">Shivam Sheoran</div>
+                <div class="text-xs text-slate-500">shivamhoyo6@gmail.com</div>
+              </div>
+            </div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Registered
+            </span>
+          </div>
+
+          <div class="pt-3 border-t border-gray-100 space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-500">Linked Household:</span>
+              <span class="font-bold text-slate-800">Parents (Lucknow)</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-500">Swiggy Money Wallet:</span>
+              <span class="font-bold text-emerald-600">₹1,240 Active</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-500">Caregiver Escalation:</span>
+              <span class="font-bold text-slate-800">WhatsApp Enabled</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Card 2: Household Staples Inventory -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div>
+              <div class="text-sm font-bold text-slate-900">Household Staples</div>
+              <div class="text-[11px] text-slate-500">Real-time pantry stock status</div>
+            </div>
+            <span class="text-[10px] font-bold text-slate-500 bg-gray-100 px-2 py-0.5 rounded">
+              Memory Cache
+            </span>
+          </div>
+
+          <div class="overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="text-slate-400 border-b border-gray-100">
+                  <th class="pb-2 font-semibold">Item</th>
+                  <th class="pb-2 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody" class="divide-y divide-gray-100 text-slate-700">
+                <tr>
+                  <td colspan="2" class="py-4 text-center text-slate-400">Loading inventory...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sidebar Card 3: Timeline & Order History (Matches Hackathon UP NEXT Milestone style) -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div>
+              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">UP NEXT / ACTIVITY</div>
+              <div class="text-sm font-bold text-slate-900 mt-0.5">Recent Voice Orders</div>
+            </div>
+            <span class="text-[11px] font-semibold text-blue-600">Guardrail Audit</span>
+          </div>
+
+          <div class="relative timeline-line space-y-4 pl-6 text-xs">
+            
+            <div class="relative">
+              <div class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-blue-600 ring-4 ring-blue-100"></div>
+              <div class="font-bold text-slate-800">Ready for Spoken Order</div>
+              <div class="text-slate-500 text-[11px]">Dynamic spend limit: ₹500</div>
+            </div>
+
+            <div id="orders-timeline-container" class="space-y-4">
+              <!-- Populated dynamically via JS -->
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Sidebar Card 4: Submission Helper & Repo Info -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-3">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">HACKATHON QUICK LINKS</div>
+          
+          <div class="space-y-2 text-xs">
+            <a href="https://github.com" target="_blank" class="flex items-center justify-between p-2 rounded-lg bg-gray-50 hover:bg-gray-100 text-slate-700 font-medium transition">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-800" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                GitHub Repository
+              </span>
+              <span class="text-blue-600 font-semibold text-[11px]">Public →</span>
+            </a>
+
+            <div class="p-2 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-semibold flex items-center justify-between border border-emerald-200/60">
+              <span>Docker Setup</span>
+              <span class="font-mono text-emerald-700">docker compose up</span>
+            </div>
+          </div>
         </div>
 
       </div>
 
     </div>
+  </main>
 
-    <!-- Bottom: Supabase Live Database Sync -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-      
-      <!-- Household Inventory Table -->
-      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
-        <div class="flex justify-between items-center mb-4">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span>📦</span> Household Staples Inventory
-            </h2>
-            <p class="text-xs text-slate-400">Live synced with Supabase <code class="text-amber-400">HouseholdInventory</code></p>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="text-slate-400 border-b border-slate-700">
-              <tr>
-                <th class="pb-2">Item</th>
-                <th class="pb-2">Category</th>
-                <th class="pb-2">Status</th>
-              </tr>
-            </thead>
-            <tbody id="inventory-tbody" class="divide-y divide-slate-700/60 text-slate-200">
-              <tr>
-                <td colspan="3" class="py-4 text-center text-slate-500">Loading Supabase inventory...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>Apna (अपना) · Build for Bharat 2026 · Everyday Access for Elders</div>
+      <div class="flex items-center gap-4 text-slate-400">
+        <span>Swiggy MCP Sandbox</span>
+        <span>•</span>
+        <span>Zero Secret Keys Required</span>
       </div>
-
-      <!-- Recent Orders Table -->
-      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
-        <div class="flex justify-between items-center mb-4">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span>🧾</span> Order History & Guardrail Status
-            </h2>
-            <p class="text-xs text-slate-400">Live synced with Supabase <code class="text-amber-400">Order</code></p>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="text-slate-400 border-b border-slate-700">
-              <tr>
-                <th class="pb-2">Source</th>
-                <th class="pb-2">Total</th>
-                <th class="pb-2">Status</th>
-              </tr>
-            </thead>
-            <tbody id="orders-tbody" class="divide-y divide-slate-700/60 text-slate-200">
-              <tr>
-                <td colspan="3" class="py-4 text-center text-slate-500">No orders placed yet.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
     </div>
+  </footer>
 
-  </div>
-
+  <!-- Script Logic -->
   <script>
     let currentCart = null;
     let lastSpokenText = "";
     let recognition = null;
     let isListening = false;
 
-    // Initialize Web Speech Recognition
+    // Web Speech API Initialization
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       recognition = new SpeechRecognition();
-      recognition.lang = 'hi-IN'; // Hindi (India) supports Hinglish code-switching
+      recognition.lang = 'hi-IN'; // Hindi / Hinglish code switching
       recognition.continuous = false;
       recognition.interimResults = false;
 
@@ -278,7 +515,7 @@
     function stopListening() {
       isListening = false;
       document.getElementById('mic-ring').classList.add('hidden');
-      document.getElementById('mic-status').innerText = 'Tap Mic to Speak (or type below)';
+      document.getElementById('mic-status').innerText = 'Tap Mic or Type Below';
     }
 
     function speakText(text) {
@@ -286,7 +523,7 @@
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = 'hi-IN';
-        utterance.rate = 0.95; // Slightly slower for elderly clarity
+        utterance.rate = 0.95; // Clear natural rate for seniors
         window.speechSynthesis.speak(utterance);
       }
     }
@@ -305,7 +542,7 @@
       const utterance = input.value.trim();
       if (!utterance) return;
 
-      document.getElementById('mic-status').innerText = 'Assistant is thinking...';
+      document.getElementById('mic-status').innerText = 'Apna is thinking...';
       const key = 'req_' + Date.now();
 
       try {
@@ -320,20 +557,19 @@
         const json = await res.json();
         
         if (json.success && json.data) {
-          const { spokenResponse, cart, inventoryUpdated } = json.data;
+          const { spokenResponse, cart } = json.data;
           lastSpokenText = spokenResponse;
 
-          // Show spoken reply & speak it aloud
+          // Display spoken response bubble and trigger TTS
           document.getElementById('spoken-text').innerText = spokenResponse;
           document.getElementById('response-box').classList.remove('hidden');
           speakText(spokenResponse);
 
-          // Update card
+          // Render high-contrast visual card
           if (cart) {
             renderCartCard(cart);
           }
 
-          // Refresh inventory tables
           refreshData();
         }
       } catch (err) {
@@ -347,6 +583,7 @@
       currentCart = cart;
       document.getElementById('empty-card').classList.add('hidden');
       document.getElementById('active-card').classList.remove('hidden');
+      document.getElementById('card-eta').classList.remove('hidden');
 
       document.getElementById('card-source-badge').innerText = cart.source;
       document.getElementById('card-subtotal').innerText = '₹' + cart.subtotal;
@@ -355,22 +592,22 @@
 
       const itemsContainer = document.getElementById('card-items');
       itemsContainer.innerHTML = cart.items.map(item => `
-        <div class="flex justify-between items-center py-1.5 border-b border-slate-700/40">
+        <div class="flex justify-between items-center py-2.5">
           <div>
-            <div class="font-medium text-white">${item.name}</div>
-            <div class="text-slate-400 text-xs">Qty: ${item.quantity} × ₹${item.unitPrice}</div>
+            <div class="font-bold text-slate-800 text-sm">${item.name}</div>
+            <div class="text-slate-500 text-xs mt-0.5">Qty: ${item.quantity} × ₹${item.unitPrice}</div>
           </div>
-          <span class="font-bold text-slate-100">₹${item.totalPrice}</span>
+          <span class="font-extrabold text-slate-900 text-sm">₹${item.totalPrice}</span>
         </div>
       `).join('');
 
       const confirmBtn = document.getElementById('confirm-btn');
       if (cart.grandTotal > 500) {
-        confirmBtn.className = 'w-full py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2';
-        confirmBtn.innerHTML = '<span>⚠️ Request Caregiver Approval (Above ₹500)</span>';
+        confirmBtn.className = 'w-full py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm';
+        confirmBtn.innerHTML = '<span>⚠️ Request Caregiver Approval (Above ₹500) →</span>';
       } else {
-        confirmBtn.className = 'w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-base shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2';
-        confirmBtn.innerHTML = '<span>✅ Confirm & Place Order</span>';
+        confirmBtn.className = 'w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm';
+        confirmBtn.innerHTML = '<span>Confirm & Place Order →</span>';
       }
     }
 
@@ -405,6 +642,7 @@
         alert(json.message);
         document.getElementById('active-card').classList.add('hidden');
         document.getElementById('empty-card').classList.remove('hidden');
+        document.getElementById('card-eta').classList.add('hidden');
         currentCart = null;
         refreshData();
       } catch (err) {
@@ -413,39 +651,38 @@
     }
 
     async function refreshData() {
-      // 1. Check readiness & connection status
+      // 1. Connection check
       try {
         const readyRes = await fetch('/readyz');
         const readyJson = await readyRes.json();
         const badge = document.getElementById('db-status-badge');
         if (readyJson.supabaseDbConnected) {
-          badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Supabase Connected';
+          badge.className = 'flex items-center gap-1.5 font-semibold text-emerald-700';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Supabase Connected';
         } else {
-          badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Zero-Config (Local Storage)';
+          badge.className = 'flex items-center gap-1.5 font-semibold text-emerald-700';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Zero-Config (Local Storage)';
         }
       } catch (e) {
         console.error(e);
       }
 
-      // 2. Fetch Inventory
+      // 2. Inventory fetch
       try {
         const invRes = await fetch('/api/v1/inventory');
         const invJson = await invRes.json();
         const tbody = document.getElementById('inventory-tbody');
         if (invJson.data && invJson.data.length > 0) {
           tbody.innerHTML = invJson.data.map(item => {
-            let statusColor = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
-            if (item.status === 'OUT_OF_STOCK') statusColor = 'text-rose-400 bg-rose-500/10 border-rose-500/30';
-            else if (item.status === 'RUNNING_LOW') statusColor = 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+            let statusColor = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+            if (item.status === 'OUT_OF_STOCK') statusColor = 'text-rose-700 bg-rose-50 border-rose-200';
+            else if (item.status === 'RUNNING_LOW') statusColor = 'text-amber-700 bg-amber-50 border-amber-200';
 
             return `
-              <tr class="hover:bg-slate-700/30">
-                <td class="py-2.5 font-medium">${item.itemName}</td>
-                <td class="py-2.5 text-slate-400">${item.category || 'Pantry'}</td>
+              <tr class="hover:bg-gray-50/70 transition">
+                <td class="py-2.5 font-medium text-slate-800">${item.itemName}</td>
                 <td class="py-2.5">
-                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${statusColor}">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${statusColor}">
                     ${item.status}
                   </span>
                 </td>
@@ -457,24 +694,31 @@
         console.error(e);
       }
 
-      // 3. Fetch Orders
+      // 3. Orders fetch & timeline update
       try {
         const ordRes = await fetch('/api/v1/orders');
         const ordJson = await ordRes.json();
-        const tbody = document.getElementById('orders-tbody');
+        const timeline = document.getElementById('orders-timeline-container');
         if (ordJson.data && ordJson.data.length > 0) {
-          tbody.innerHTML = ordJson.data.map(ord => {
+          timeline.innerHTML = ordJson.data.map(ord => {
             const isApproved = ord.status === 'PLACED_ON_SWIGGY';
-            const statusBadge = isApproved
-              ? '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Placed</span>'
-              : '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">Needs Approval</span>';
+            const dotClass = isApproved ? 'bg-emerald-500 ring-emerald-100' : 'bg-amber-500 ring-amber-100';
+            const badgeClass = isApproved 
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+              : 'bg-amber-50 text-amber-700 border-amber-200';
+            const statusLabel = isApproved ? 'Placed on Instamart' : 'WhatsApp Approval Sent';
 
             return `
-              <tr class="hover:bg-slate-700/30">
-                <td class="py-2.5 font-medium">${ord.source || 'INSTAMART'}</td>
-                <td class="py-2.5 font-bold text-white">₹${ord.totalAmount}</td>
-                <td class="py-2.5">${statusBadge}</td>
-              </tr>
+              <div class="relative">
+                <div class="absolute -left-6 top-1 w-3 h-3 rounded-full ${dotClass} ring-4"></div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-800">₹${ord.totalAmount} · ${ord.source || 'INSTAMART'}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">
+                    ${statusLabel}
+                  </span>
+                </div>
+                <div class="text-slate-500 text-[11px] mt-0.5">${new Date(ord.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
             `;
           }).join('');
         }
