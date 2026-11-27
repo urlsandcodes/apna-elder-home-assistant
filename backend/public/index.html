@@ -569,22 +569,6 @@
       const utterance = input.value.trim();
       if (!utterance) return;
 
-      const lower = utterance.toLowerCase();
-
-      // Check if modal is active and user spoke a confirmation / cancellation keyword
-      const isModalActive = !document.getElementById('confirmation-modal').classList.contains('hidden');
-      if (isModalActive) {
-        if (lower.includes('haan') || lower.includes('kar do') || lower.includes('kardo') || lower.includes('okay') || lower.includes('confirm')) {
-          executeOrderConfirmation();
-          return;
-        }
-        if (lower.includes('nahi') || lower.includes('rehne do') || lower.includes('cancel') || lower.includes('mat karo')) {
-          closeConfirmationModal('CANCELLED');
-          speakText('Ji Mummy, maine order cancel kar diya hai.');
-          return;
-        }
-      }
-
       document.getElementById('mic-status').innerText = 'Apna is thinking...';
       const key = 'req_' + Date.now();
 
@@ -608,13 +592,17 @@
           speakText(spokenResponse);
 
           // If cart requires confirmation, open the 60s confirmation modal
-          if (cart) {
+          if (cart && actionRequired === "CONFIRM_CART") {
             currentCart = cart;
-            if (actionRequired === "CONFIRM_CART") {
-              openConfirmationModal(cart);
-            } else if (actionRequired === "REQUIRES_CAREGIVER_APPROVAL") {
-              alert(`Order exceeds ₹500 limit. Caregiver approval link dispatched to WhatsApp.`);
-            }
+            openConfirmationModal(cart);
+          } else if (cart && actionRequired === "REQUIRES_CAREGIVER_APPROVAL") {
+            currentCart = cart;
+            showToast('Order exceeds ₹500 limit. Caregiver approval link dispatched to WhatsApp.', 'warning');
+          } else if (!cart) {
+            // Cart cleared (placed or cancelled) by LangGraph
+            clearInterval(modalTimerInterval);
+            document.getElementById('confirmation-modal').classList.add('hidden');
+            currentCart = null;
           }
 
           refreshData();
@@ -673,71 +661,16 @@
     function closeConfirmationModal(reason) {
       clearInterval(modalTimerInterval);
       document.getElementById('confirmation-modal').classList.add('hidden');
+      if (reason === 'CANCELLED') {
+        quickTest('Nahi rehne do');
+      }
       if (reason === 'CANCELLED' || reason === 'EXPIRED') {
         currentCart = null;
       }
     }
 
-    function showToast(message, type = 'info') {
-      const existing = document.getElementById('apna-toast');
-      if (existing) existing.remove();
-
-      const toast = document.createElement('div');
-      toast.id = 'apna-toast';
-      const bgColor = type === 'warning' ? 'bg-amber-600' : (type === 'error' ? 'bg-rose-600' : 'bg-slate-900');
-      toast.className = `fixed bottom-6 right-6 z-50 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 ${bgColor} transition-all duration-300`;
-      toast.innerHTML = `<span>🔔</span><span>${message}</span>`;
-      document.body.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
-    }
-
-    // Dismiss modal on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeConfirmationModal('DISMISSED');
-      }
-    });
-
-    async function executeOrderConfirmation() {
-      if (!currentCart) return;
-
-      clearInterval(modalTimerInterval);
-      document.getElementById('confirmation-modal').classList.add('hidden');
-
-      const key = 'ord_' + Date.now();
-      try {
-        const res = await fetch('/api/v1/orders/confirm', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-idempotency-key': key
-          },
-          body: JSON.stringify({
-            idempotencyKey: key,
-            cartId: currentCart.cartId,
-            source: currentCart.source,
-            items: currentCart.items,
-            totalAmount: currentCart.grandTotal
-          })
-        });
-
-        const json = await res.json();
-        if (json.spokenResponse) {
-          lastSpokenText = json.spokenResponse;
-          document.getElementById('spoken-text').innerText = json.spokenResponse;
-          speakText(json.spokenResponse);
-        }
-
-        showToast(json.message, 'success');
-        currentCart = null;
-        refreshData();
-      } catch (err) {
-        showToast('Order error: ' + err.message, 'error');
-      }
+    function executeOrderConfirmation() {
+      quickTest('Haan kar do');
     }
 
     async function refreshData() {

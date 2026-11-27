@@ -34,6 +34,25 @@ const fallbackOrders: Array<{
   },
 ];
 
+export function recordOrderPlaced(order: {
+  householdId: string;
+  source: string;
+  items: unknown;
+  totalAmount: number;
+  status: string;
+  requiresApproval: boolean;
+  placedAt: Date | null;
+}) {
+  const mem = {
+    id: "ord_mem_" + Date.now(),
+    idempotencyKey: "ord_key_" + Date.now(),
+    ...order,
+    createdAt: new Date(),
+  };
+  fallbackOrders.unshift(mem);
+  return mem;
+}
+
 ordersRouter.get(
   "/",
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {

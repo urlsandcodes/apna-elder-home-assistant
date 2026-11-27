@@ -1,6 +1,7 @@
 import { AIMessage } from "@langchain/core/messages";
 import { ApnaAgentStateType } from "../state.js";
 import { getPrismaClient } from "../../../db/prisma.js";
+import { recordOrderPlaced } from "../../../routes/orders.js";
 
 /**
  * Order Action Node:
@@ -44,6 +45,17 @@ export async function orderActionNode(state: ApnaAgentStateType): Promise<Partia
         // Fallback gracefully on DB errors
       }
     }
+
+    // Always record to in-memory order cache so recent orders timeline updates immediately
+    recordOrderPlaced({
+      householdId,
+      source: activeCart.source,
+      items: activeCart.items,
+      totalAmount: activeCart.grandTotal,
+      status: "PLACED_ON_SWIGGY",
+      requiresApproval: false,
+      placedAt: new Date(),
+    });
 
     const spoken = `Ji ${title}, aapka ₹${activeCart.grandTotal} ka order confirm ho gaya hai! Agle 15 minute mein delivery aa jayegi. Please ₹${activeCart.grandTotal} khula cash taiyaar rakhein.`;
 
