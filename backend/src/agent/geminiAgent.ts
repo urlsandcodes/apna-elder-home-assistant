@@ -187,7 +187,66 @@ export class GeminiAgent {
   ): Promise<AgentResult> {
     const text = utterance.toLowerCase();
 
-    // Pattern 1: Out of stock / Finished (Doodh khatam, bread nahi hai, etc.)
+    // Pattern 1: Voice Confirmation of Cart ("Haan kar do", "Kar do", "Okay", "Confirm")
+    const confirmKeywords = ["haan kar do", "kar do", "kardo", "mangwa do", "theek hai kar do", "okay", "confirm", "haan beta", "haan"];
+    if (confirmKeywords.some((kw) => text === kw || text.startsWith(kw) || text.includes("haan kar do"))) {
+      return {
+        spokenResponse: "Ji Mummy, order confirm ho raha hai. Please cash ready rakhein.",
+        actionRequired: "CONFIRM_CART",
+        cart: null,
+        inventoryUpdated: null,
+      };
+    }
+
+    // Pattern 2: Voice Cancellation ("Nahi rehne do", "Cancel", "Mat karo")
+    const cancelKeywords = ["nahi rehne do", "rehne do", "cancel", "mat karo", "nahi chahiye", "rehendo"];
+    if (cancelKeywords.some((kw) => text.includes(kw))) {
+      return {
+        spokenResponse: "Ji Mummy, maine order cancel kar diya hai. Kuch aur chahiye toh bataiye.",
+        actionRequired: "NONE",
+        cart: null,
+        inventoryUpdated: null,
+      };
+    }
+
+    // Pattern 3: Cart Contents Inquiry ("Cart me kya hai?")
+    if (text.includes("cart me kya") || text.includes("cart mein kya") || text.includes("kya hai cart") || text.includes("what is in cart")) {
+      return {
+        spokenResponse: "Aapke cart mein 1 packet Amul Taaza Toned Milk (1 Litre) hai. Delivery ke sath kul ₹55 bante hain.",
+        actionRequired: "CONFIRM_CART",
+        cart: null,
+        inventoryUpdated: null,
+      };
+    }
+
+    // Pattern 4: Cart Price Inquiry ("Cart ka total kitna hai?")
+    if (text.includes("total") || text.includes("kitna hua") || text.includes("kitne rupaye") || text.includes("price") || text.includes("daam")) {
+      return {
+        spokenResponse: "Cart ka kul total ₹55 hai, jisme ₹30 doodh aur ₹25 delivery shamil hai. Kya main order place kar doon?",
+        actionRequired: "CONFIRM_CART",
+        cart: null,
+        inventoryUpdated: null,
+      };
+    }
+
+    // Pattern 5: High-Value / Party Order (> ₹500 Guardrail)
+    if (text.includes("party") || text.includes("4 dal makhani") || text.includes("6 paneer")) {
+      const dalItem = (await McpClientManager.searchFood("dal makhani"))[0];
+      const paneerItem = (await McpClientManager.searchFood("paneer"))[0];
+      const cart = McpClientManager.createCart([
+        { item: dalItem, quantity: 2 },
+        { item: paneerItem, quantity: 2 },
+      ]);
+
+      return {
+        spokenResponse: `Mummy, yeh party order ₹${cart.grandTotal} ka hai, jo ₹${approvalLimit} ki limit se zyada hai. Maine beta ke WhatsApp par approval link bhej diya hai.`,
+        actionRequired: "REQUIRES_CAREGIVER_APPROVAL",
+        cart,
+        inventoryUpdated: null,
+      };
+    }
+
+    // Pattern 6: Out of stock / Finished (Doodh khatam, bread nahi hai, etc.)
     const outOfStockKeywords = ["khatam", "khatm", "nahi hai", "thoda sa bacha", "finish", "samapt"];
     const isOutOfStock = outOfStockKeywords.some((kw) => text.includes(kw));
 

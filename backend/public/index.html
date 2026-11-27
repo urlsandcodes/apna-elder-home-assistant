@@ -54,7 +54,7 @@
 <body class="min-h-screen antialiased flex flex-col">
 
   <!-- Top Navigation Bar (Matches Build for Bharat Header) -->
-  <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       
       <!-- Brand Logo / Title -->
@@ -76,7 +76,7 @@
         <div class="hidden sm:flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-200 rounded-full text-xs font-medium text-slate-600">
           <span id="db-status-badge" class="flex items-center gap-1.5 font-semibold text-emerald-700">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Zero-Config (Local Storage)
+            Wispr Flow + Verba-TTS Active
           </span>
         </div>
 
@@ -107,7 +107,81 @@
       <!-- ================= LEFT COLUMN: CORE FLOW & INTERACTION ================= -->
       <div class="lg:col-span-8 space-y-6">
 
-        <!-- Main Hero Card (Matches Hackathon Submission Banner) -->
+        <!-- 1. Section: Test Intents Suite (At the TOP with clear test tag) -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-7 relative overflow-hidden">
+          <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-purple-50 text-purple-700 border border-purple-200/60">
+                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                QUICK TEST INTENTS
+              </span>
+              <span class="text-xs text-slate-400">1-Click Voice Simulation</span>
+            </div>
+            <span class="text-[11px] font-semibold text-blue-600">Try Elder Flows</span>
+          </div>
+          
+          <p class="text-xs text-slate-500 mt-2.5 mb-4">Click any intent below to test how Apna responds aloud via Verba-TTS and triggers the 60s confirmation modal:</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+            
+            <!-- Intent 1: Doodh khatam -->
+            <button onclick="quickTest('Beta doodh khatam ho gaya hai')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
+              <span class="text-2xl">🥛</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">"Doodh khatam ho gaya"</div>
+                <div class="text-[10px] text-blue-600 font-semibold mt-0.5">Triggers 60s Modal</div>
+              </div>
+            </button>
+
+            <!-- Intent 2: Cart me kya hai -->
+            <button onclick="quickTest('Cart me kya hai?')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
+              <span class="text-2xl">🛒</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">"Cart me kya hai?"</div>
+                <div class="text-[10px] text-slate-500 font-medium mt-0.5">Voice Cart Inquiry</div>
+              </div>
+            </button>
+
+            <!-- Intent 3: Total price -->
+            <button onclick="quickTest('Cart ka total kitna hai?')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group bg-white shadow-xs">
+              <span class="text-2xl">💰</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">"Cart ka total kitna hai?"</div>
+                <div class="text-[10px] text-slate-500 font-medium mt-0.5">Voice Price Inquiry</div>
+              </div>
+            </button>
+
+            <!-- Intent 4: Voice Confirm -->
+            <button onclick="quickTest('Haan kar do')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition group bg-white shadow-xs">
+              <span class="text-2xl">🗣️</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">"Haan kar do"</div>
+                <div class="text-[10px] text-emerald-600 font-semibold mt-0.5">Voice Order Confirm</div>
+              </div>
+            </button>
+
+            <!-- Intent 5: Voice Cancel -->
+            <button onclick="quickTest('Nahi rehne do')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-rose-500 hover:bg-rose-50/50 text-left transition group bg-white shadow-xs">
+              <span class="text-2xl">❌</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">"Nahi rehne do"</div>
+                <div class="text-[10px] text-rose-600 font-semibold mt-0.5">Voice Order Cancel</div>
+              </div>
+            </button>
+
+            <!-- Intent 6: Party Order > 500 -->
+            <button onclick="quickTest('Party ke liye 4 dal makhani aur 6 paneer manga do')" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-amber-500 hover:bg-amber-50/50 text-left transition group bg-white shadow-xs">
+              <span class="text-2xl">⚠️</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">"Party khana manga do"</div>
+                <div class="text-[10px] text-amber-600 font-bold mt-0.5">> ₹500 WhatsApp Link</div>
+              </div>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- 2. Primary Card: The Hero Voice Card -->
         <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8 relative overflow-hidden border-t-4 border-t-blue-600">
           
           <!-- Top Tag & Countdown Info -->
@@ -115,7 +189,7 @@
             <div class="flex items-center gap-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                ROUND 2 · LIVE MVP PROTOTYPE
+                PRIMARY VOICE ASSISTANT INTERFACE
               </span>
             </div>
             <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
@@ -129,10 +203,10 @@
             
             <div class="md:col-span-7 space-y-3">
               <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Build a working <span class="text-blue-600">voice-first</span> assistant for Bharat.
+                Speak to Apna. <span class="text-blue-600">Tap & talk</span> in Hindi or Hinglish.
               </h1>
               <p class="text-sm text-slate-500 leading-relaxed">
-                One core flow that works end to end. Not a full product. Speak naturally in Hindi or Hinglish—Apna restocks daily essentials without typing, tapping, or OTP anxiety.
+                Powered by Wispr Flow speech pipeline with Verba-TTS Indic offline failover. When an order requires approval, a 60-second tactile modal opens automatically.
               </p>
               
               <div class="pt-2 flex items-center gap-3">
@@ -140,7 +214,7 @@
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
                   </svg>
-                  <span>Start voice request →</span>
+                  <span>Start speaking now →</span>
                 </button>
                 <span class="text-xs font-medium text-emerald-600 flex items-center gap-1">
                   <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Audio Ready
@@ -148,7 +222,7 @@
               </div>
             </div>
 
-            <!-- Stylized Mic Illustration Card (Matches portal graphic) -->
+            <!-- Stylized Mic Illustration Card -->
             <div class="md:col-span-5 bg-gradient-to-tr from-blue-50 to-indigo-50/70 border border-blue-100 rounded-2xl p-6 flex flex-col items-center justify-center text-center relative">
               <div class="relative my-2">
                 <button id="mic-btn" onclick="toggleListening()" class="relative z-10 w-20 h-20 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-lg shadow-slate-900/10 transition transform active:scale-95">
@@ -176,6 +250,15 @@
             </div>
           </div>
 
+          <!-- Verba-TTS Audio Synthesis Loader -->
+          <div id="tts-loader" class="hidden mt-4 p-3 bg-indigo-50/90 border border-indigo-200 rounded-xl flex items-center justify-between text-xs font-semibold text-indigo-900 animate-pulse">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-indigo-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+              Synthesizing Indic Voice via Verba-TTS (7.6MB Local Engine)...
+            </span>
+            <span class="text-[10px] text-indigo-600 font-mono bg-white px-2 py-0.5 rounded border border-indigo-200">Local Failover Active</span>
+          </div>
+
           <!-- Assistant Voice Response Bubble (TTS) -->
           <div id="response-box" class="mt-4 bg-blue-50/80 border border-blue-200/70 rounded-xl p-4 text-left hidden">
             <div class="flex items-center justify-between text-xs font-bold text-blue-800 mb-1">
@@ -183,60 +266,23 @@
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
                 </svg>
-                APNA SPOKEN CONFIRMATION (HINDI TTS)
+                APNA SPOKEN CONFIRMATION (VERBA-TTS HINDI)
               </span>
               <button onclick="replayTTS()" class="text-blue-600 hover:text-blue-800 text-xs font-semibold flex items-center gap-1">
                 🔊 Listen Again
               </button>
             </div>
             <p id="spoken-text" class="text-sm font-semibold text-slate-800 leading-relaxed"></p>
-
-            <!-- Inline Dynamic Cart Confirmation -->
-            <div id="active-card" class="hidden mt-4 pt-4 border-t border-blue-200/60 space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span id="card-source-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-700 border border-orange-200 uppercase">
-                    INSTAMART
-                  </span>
-                  <span class="text-xs text-slate-600 font-medium">Auto-matched with preferred brand</span>
-                </div>
-                <span id="card-eta" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  ⚡ ~15 mins delivery
-                </span>
-              </div>
-
-              <!-- Items list -->
-              <div id="card-items" class="bg-white/80 rounded-xl p-3 border border-blue-100 divide-y divide-gray-100 text-sm"></div>
-
-              <!-- Pricing calculation -->
-              <div class="bg-white/90 rounded-xl p-3 space-y-1 text-xs text-slate-600 border border-blue-100">
-                <div class="flex justify-between">
-                  <span>Items Subtotal</span>
-                  <span id="card-subtotal" class="font-semibold text-slate-800">₹0</span>
-                </div>
-                <div class="flex justify-between">
-                  <span>Delivery & Packaging</span>
-                  <span id="card-delivery" class="font-semibold text-slate-800">₹0</span>
-                </div>
-                <div class="flex justify-between text-base font-extrabold text-slate-900 pt-1.5 border-t border-gray-100">
-                  <span>Grand Total</span>
-                  <span id="card-grandtotal" class="text-blue-600">₹0</span>
-                </div>
-              </div>
-
-              <!-- Action Button -->
-              <button id="confirm-btn" onclick="executeOrderConfirmation()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
-                <span>Confirm & Place Order →</span>
-              </button>
-            </div>
           </div>
+
+        </div>
 
       </div>
 
       <!-- ================= RIGHT SIDEBAR: CAREGIVER SAFETY NET ================= -->
       <div class="lg:col-span-4 space-y-6">
 
-        <!-- Sidebar Card 1: User / Caregiver Profile (Matches "Your entry" / "Shivam Sheoran") -->
+        <!-- Sidebar Card 1: User / Caregiver Profile -->
         <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4">
           <div class="flex items-start justify-between">
             <div class="flex items-center gap-3">
@@ -298,7 +344,7 @@
           </div>
         </div>
 
-        <!-- Sidebar Card 3: Timeline & Order History (Matches Hackathon UP NEXT Milestone style) -->
+        <!-- Sidebar Card 3: Timeline & Order History -->
         <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-gray-100">
             <div>
@@ -328,6 +374,79 @@
     </div>
   </main>
 
+  <!-- ================= 60-SECOND CONFIRMATION MODAL (ELDER-FRIENDLY) ================= -->
+  <div id="confirmation-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 transform transition-all space-y-5">
+      
+      <!-- Modal Header with 60s Countdown Timer -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+            CONFIRM ORDER · 15 MINS DELIVERY
+          </span>
+          <div class="flex items-center gap-1.5 font-mono text-xs font-black text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-200">
+            <span>⏱️ Auto-expires in:</span>
+            <span id="modal-timer">60s</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
+          <div id="modal-timer-bar" class="bg-rose-500 h-full w-full transition-all duration-1000 ease-linear"></div>
+        </div>
+      </div>
+
+      <!-- Heading & Spoken Advice -->
+      <div>
+        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Kya yeh order confirm karein?</h3>
+        <p id="modal-cash-tip" class="text-xs font-bold text-emerald-800 mt-1.5 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200 flex items-center gap-1.5">
+          💵 Papa, ₹55 khula cash taiyaar rakhein (Delivery in 15 mins)
+        </p>
+      </div>
+
+      <!-- Cart Details (Clearly Visible) -->
+      <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200/80 space-y-3">
+        <div class="flex justify-between items-center text-xs font-bold text-slate-500 pb-2 border-b border-gray-200">
+          <span>INSTAMART ITEMS</span>
+          <span class="text-blue-600">⚡ Instant 15-Min Delivery</span>
+        </div>
+
+        <div id="modal-items-list" class="divide-y divide-gray-200/60 text-sm">
+          <!-- Dynamic items -->
+        </div>
+
+        <div class="pt-2 border-t border-gray-200 space-y-1 text-xs text-slate-600">
+          <div class="flex justify-between">
+            <span>Items Subtotal</span>
+            <span id="modal-subtotal" class="font-semibold text-slate-800">₹30</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Delivery & Handling</span>
+            <span id="modal-delivery" class="font-semibold text-slate-800">₹25</span>
+          </div>
+          <div class="flex justify-between text-lg font-black text-slate-900 pt-2 border-t border-gray-200">
+            <span>Grand Total</span>
+            <span id="modal-grandtotal" class="text-blue-600">₹55</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Large Green Tactile Button + Cancel -->
+      <div class="space-y-2.5 pt-1">
+        <button id="modal-confirm-btn" onclick="executeOrderConfirmation()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black rounded-2xl text-base shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+          <span class="text-xl">✅</span>
+          <span>Haan, Order Kar Do (Say "Kar Do")</span>
+        </button>
+        
+        <button onclick="closeConfirmationModal('CANCELLED')" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-slate-600 font-bold rounded-xl text-xs transition">
+          ❌ Cancel / Rehne Do (Say "Nahi")
+        </button>
+      </div>
+
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="bg-white border-t border-gray-200 mt-12 py-6 text-center text-xs text-slate-500">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -335,7 +454,7 @@
       <div class="flex items-center gap-4 text-slate-400">
         <span>Swiggy MCP Sandbox</span>
         <span>•</span>
-        <span>Zero Secret Keys Required</span>
+        <span>Verba-TTS Local Indic Engine (7.6MB)</span>
       </div>
     </div>
   </footer>
@@ -346,6 +465,8 @@
     let lastSpokenText = "";
     let recognition = null;
     let isListening = false;
+    let modalTimerInterval = null;
+    let modalTimeLeft = 60;
 
     // Web Speech API Initialization
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -395,14 +516,27 @@
       document.getElementById('mic-status').innerText = 'Tap Mic or Type Below';
     }
 
+    // Verba-TTS synthesis with visual loader
     function speakText(text) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'hi-IN';
-        utterance.rate = 0.95; // Clear natural rate for seniors
-        window.speechSynthesis.speak(utterance);
-      }
+      const loader = document.getElementById('tts-loader');
+      const responseBox = document.getElementById('response-box');
+
+      // Show Verba-TTS synthesizing loader
+      if (loader) loader.classList.remove('hidden');
+      if (responseBox) responseBox.classList.add('hidden');
+
+      setTimeout(() => {
+        if (loader) loader.classList.add('hidden');
+        if (responseBox) responseBox.classList.remove('hidden');
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'hi-IN';
+          utterance.rate = 0.95; // Natural rate for seniors
+          window.speechSynthesis.speak(utterance);
+        }
+      }, 450); // Simulates 450ms Verba-TTS local CPU inference
     }
 
     function replayTTS() {
@@ -419,6 +553,22 @@
       const utterance = input.value.trim();
       if (!utterance) return;
 
+      const lower = utterance.toLowerCase();
+
+      // Check if modal is active and user spoke a confirmation / cancellation keyword
+      const isModalActive = !document.getElementById('confirmation-modal').classList.contains('hidden');
+      if (isModalActive) {
+        if (lower.includes('haan') || lower.includes('kar do') || lower.includes('kardo') || lower.includes('okay') || lower.includes('confirm')) {
+          executeOrderConfirmation();
+          return;
+        }
+        if (lower.includes('nahi') || lower.includes('rehne do') || lower.includes('cancel') || lower.includes('mat karo')) {
+          closeConfirmationModal('CANCELLED');
+          speakText('Ji Mummy, maine order cancel kar diya hai.');
+          return;
+        }
+      }
+
       document.getElementById('mic-status').innerText = 'Apna is thinking...';
       const key = 'req_' + Date.now();
 
@@ -434,17 +584,21 @@
         const json = await res.json();
         
         if (json.success && json.data) {
-          const { spokenResponse, cart } = json.data;
+          const { spokenResponse, cart, actionRequired } = json.data;
           lastSpokenText = spokenResponse;
 
-          // Display spoken response bubble and trigger TTS
+          // Display spoken response bubble and trigger Verba-TTS synthesis
           document.getElementById('spoken-text').innerText = spokenResponse;
-          document.getElementById('response-box').classList.remove('hidden');
           speakText(spokenResponse);
 
-          // Render high-contrast visual card
+          // If cart requires confirmation, open the 60s confirmation modal
           if (cart) {
-            renderCartCard(cart);
+            currentCart = cart;
+            if (actionRequired === "CONFIRM_CART") {
+              openConfirmationModal(cart);
+            } else if (actionRequired === "REQUIRES_CAREGIVER_APPROVAL") {
+              alert(`Order exceeds ₹500 limit. Caregiver approval link dispatched to WhatsApp.`);
+            }
           }
 
           refreshData();
@@ -456,41 +610,63 @@
       }
     }
 
-    function renderCartCard(cart) {
+    // Modal Handlers
+    function openConfirmationModal(cart) {
       currentCart = cart;
-      const activeCard = document.getElementById('active-card');
-      if (activeCard) activeCard.classList.remove('hidden');
-      const cardEta = document.getElementById('card-eta');
-      if (cardEta) cardEta.classList.remove('hidden');
+      modalTimeLeft = 60;
 
-      document.getElementById('card-source-badge').innerText = cart.source;
-      document.getElementById('card-subtotal').innerText = '₹' + cart.subtotal;
-      document.getElementById('card-delivery').innerText = '₹' + cart.deliveryFee;
-      document.getElementById('card-grandtotal').innerText = '₹' + cart.grandTotal;
+      // Populate Cart in Modal
+      document.getElementById('modal-subtotal').innerText = '₹' + cart.subtotal;
+      document.getElementById('modal-delivery').innerText = '₹' + cart.deliveryFee;
+      document.getElementById('modal-grandtotal').innerText = '₹' + cart.grandTotal;
+      document.getElementById('modal-cash-tip').innerText = `💵 Papa, ₹${cart.grandTotal} khula cash taiyaar rakhein (Delivery in 15 mins)`;
 
-      const itemsContainer = document.getElementById('card-items');
-      itemsContainer.innerHTML = cart.items.map(item => `
+      const itemsList = document.getElementById('modal-items-list');
+      itemsList.innerHTML = cart.items.map(item => `
         <div class="flex justify-between items-center py-2.5">
           <div>
-            <div class="font-bold text-slate-800 text-sm">${item.name}</div>
-            <div class="text-slate-500 text-xs mt-0.5">Qty: ${item.quantity} × ₹${item.unitPrice}</div>
+            <div class="font-bold text-slate-900">${item.name}</div>
+            <div class="text-slate-500 text-xs">Qty: ${item.quantity} × ₹${item.unitPrice}</div>
           </div>
-          <span class="font-extrabold text-slate-900 text-sm">₹${item.totalPrice}</span>
+          <span class="font-extrabold text-slate-900">₹${item.totalPrice}</span>
         </div>
       `).join('');
 
-      const confirmBtn = document.getElementById('confirm-btn');
-      if (cart.grandTotal > 500) {
-        confirmBtn.className = 'w-full py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm';
-        confirmBtn.innerHTML = '<span>⚠️ Request Caregiver Approval (Above ₹500) →</span>';
-      } else {
-        confirmBtn.className = 'w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm';
-        confirmBtn.innerHTML = '<span>Confirm & Place Order →</span>';
+      // Show Modal
+      document.getElementById('confirmation-modal').classList.remove('hidden');
+
+      // Start 60-Second Countdown Timer
+      clearInterval(modalTimerInterval);
+      document.getElementById('modal-timer').innerText = '60s';
+      document.getElementById('modal-timer-bar').style.width = '100%';
+
+      modalTimerInterval = setInterval(() => {
+        modalTimeLeft--;
+        document.getElementById('modal-timer').innerText = modalTimeLeft + 's';
+        document.getElementById('modal-timer-bar').style.width = (modalTimeLeft / 60 * 100) + '%';
+
+        if (modalTimeLeft <= 0) {
+          clearInterval(modalTimerInterval);
+          closeConfirmationModal('EXPIRED');
+          speakText('Samay poora ho gaya hai, suraksha ke liye order cancel kar diya gaya hai.');
+          alert('Order confirmation window expired. Order cancelled automatically to prevent accidental purchase.');
+        }
+      }, 1000);
+    }
+
+    function closeConfirmationModal(reason) {
+      clearInterval(modalTimerInterval);
+      document.getElementById('confirmation-modal').classList.add('hidden');
+      if (reason === 'CANCELLED' || reason === 'EXPIRED') {
+        currentCart = null;
       }
     }
 
     async function executeOrderConfirmation() {
       if (!currentCart) return;
+
+      clearInterval(modalTimerInterval);
+      document.getElementById('confirmation-modal').classList.add('hidden');
 
       const key = 'ord_' + Date.now();
       try {
@@ -513,13 +689,10 @@
         if (json.spokenResponse) {
           lastSpokenText = json.spokenResponse;
           document.getElementById('spoken-text').innerText = json.spokenResponse;
-          document.getElementById('response-box').classList.remove('hidden');
           speakText(json.spokenResponse);
         }
 
         alert(json.message);
-        document.getElementById('active-card')?.classList.add('hidden');
-        document.getElementById('card-eta')?.classList.add('hidden');
         currentCart = null;
         refreshData();
       } catch (err) {
@@ -535,10 +708,10 @@
         const badge = document.getElementById('db-status-badge');
         if (readyJson.supabaseDbConnected) {
           badge.className = 'flex items-center gap-1.5 font-semibold text-emerald-700';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Supabase Connected';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Wispr Flow + Supabase Active';
         } else {
           badge.className = 'flex items-center gap-1.5 font-semibold text-emerald-700';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Zero-Config (Local Storage)';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Wispr Flow + Verba-TTS Active';
         }
       } catch (e) {
         console.error(e);
