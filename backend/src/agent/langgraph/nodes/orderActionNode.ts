@@ -10,7 +10,7 @@ import { recordOrderPlaced } from "../../../routes/orders.js";
  */
 export async function orderActionNode(state: ApnaAgentStateType): Promise<Partial<ApnaAgentStateType>> {
   const { classifiedIntent, activeCart, householdId, elderName } = state;
-  const title = elderName.includes("Papa") ? "Papa" : "Mummy";
+  const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
 
   // Case 1: Cancellation
   if (classifiedIntent === "CANCELLATION") {

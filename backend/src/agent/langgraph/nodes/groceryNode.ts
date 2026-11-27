@@ -24,7 +24,7 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
       { item: paneerItem, quantity: 2 },
     ]);
 
-    const title = elderName.includes("Papa") ? "Papa" : "Mummy";
+    const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
     const spoken = `${title}, yeh party order ₹${cart.grandTotal} ka hai, jo ₹${approvalLimit} ki auto-limit se zyada hai. Maine beta ke WhatsApp par approval bhej diya hai.`;
 
     return {
@@ -77,7 +77,7 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
 
   // 6. Spend Guardrail Check
   const isAboveLimit = cart.grandTotal > approvalLimit;
-  const title = elderName.includes("Papa") ? "Papa" : "Mummy";
+  const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
 
   let spoken = "";
   if (isAboveLimit) {

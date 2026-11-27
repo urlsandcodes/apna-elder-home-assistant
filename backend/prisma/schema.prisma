@@ -64,7 +64,7 @@ model FamilySettings {
   householdId       String   @unique @default("default_household")
   autoApprovalLimit Decimal  @default(500.00) @db.Decimal(10, 2)
   caregiverPhone    String?
-  elderName         String   @default("Mummy/Papa")
+  elderName         String   @default("Ma")
   preferredLanguage String   @default("hi-IN")
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt

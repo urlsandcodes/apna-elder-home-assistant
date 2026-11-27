@@ -18,7 +18,7 @@ const envSchema = z.object({
   SWIGGY_MCP_ARGS: z.string().optional(),
   DEFAULT_HOUSEHOLD_ID: z.string().default("default_household"),
   DEFAULT_APPROVAL_LIMIT: z.coerce.number().default(500),
-  DEFAULT_ELDER_NAME: z.string().default("Mummy/Papa"),
+  DEFAULT_ELDER_NAME: z.string().default("Ma"),
   DEFAULT_LANGUAGE: z.string().default("hi-IN"),
 });
 

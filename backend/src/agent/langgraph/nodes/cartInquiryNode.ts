@@ -7,7 +7,7 @@ import { ApnaAgentStateType } from "../state.js";
  */
 export async function cartInquiryNode(state: ApnaAgentStateType): Promise<Partial<ApnaAgentStateType>> {
   const { activeCart, elderName } = state;
-  const title = elderName.includes("Papa") ? "Papa" : "Mummy";
+  const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
 
   if (!activeCart || !activeCart.items || activeCart.items.length === 0) {
     const spoken = `${title}, abhi aapka cart khali hai. Aapko jo bhi grocery ya khana chahiye, bas bol dijiye main jod dunga.`;

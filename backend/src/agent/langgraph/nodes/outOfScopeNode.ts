@@ -7,7 +7,7 @@ import { ApnaAgentStateType } from "../state.js";
  */
 export async function outOfScopeNode(state: ApnaAgentStateType): Promise<Partial<ApnaAgentStateType>> {
   const { elderName, latestUtterance } = state;
-  const title = elderName.includes("Papa") ? "Papa" : "Mummy";
+  const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
   const lower = latestUtterance.toLowerCase();
 
   // If user said "Haan" but no cart was in flight

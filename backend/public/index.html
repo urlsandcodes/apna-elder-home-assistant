@@ -279,7 +279,7 @@
             </div>
 
             <div class="text-left sm:text-right text-xs space-y-1">
-              <div><span class="text-slate-400">Linked Home:</span> <span class="font-bold text-slate-800">Lucknow (Parents)</span></div>
+              <div><span class="text-slate-400">Linked Home:</span> <span class="font-bold text-slate-800">Lucknow (Ma's Home)</span></div>
               <div><span class="text-slate-400">Family Wallet:</span> <span class="font-bold text-emerald-600">₹1,240 Active</span></div>
             </div>
           </div>
@@ -494,7 +494,7 @@
                   <div>
                     <h4 class="text-base font-extrabold text-slate-900" id="m-modal-title">Confirm this order?</h4>
                     <p id="modal-cash-tip" class="text-[11px] font-bold text-emerald-800 mt-1 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">
-                      💵 Papa, keep ₹55 cash ready (Delivery in 15 to 20 mins)
+                      💵 Ma, keep ₹55 cash ready (Delivery in 15 to 20 mins)
                     </p>
                   </div>
 
@@ -747,6 +747,12 @@
 
       document.getElementById('footer-text').innerText = t.footerText;
 
+      if (currentCart) {
+        document.getElementById('modal-cash-tip').innerText = currentLang === 'hi'
+          ? `💵 माँ, ₹${currentCart.grandTotal} खुला कैश तैयार रखें (15 से 20 मिनट में डिलीवरी)`
+          : `💵 Ma, keep ₹${currentCart.grandTotal} cash ready (Delivery in 15 to 20 mins)`;
+      }
+
       setAgentState(agentState);
       refreshData();
     }
@@ -946,8 +952,8 @@
       document.getElementById('modal-delivery').innerText = '₹' + cart.deliveryFee;
       document.getElementById('modal-grandtotal').innerText = '₹' + cart.grandTotal;
       document.getElementById('modal-cash-tip').innerText = currentLang === 'hi'
-        ? `💵 पापा, ₹${cart.grandTotal} खुला कैश तैयार रखें (15 से 20 मिनट में डिलीवरी)`
-        : `💵 Papa, keep ₹${cart.grandTotal} cash ready (Delivery in 15 to 20 mins)`;
+        ? `💵 माँ, ₹${cart.grandTotal} खुला कैश तैयार रखें (15 से 20 मिनट में डिलीवरी)`
+        : `💵 Ma, keep ₹${cart.grandTotal} cash ready (Delivery in 15 to 20 mins)`;
 
       const itemsList = document.getElementById('modal-items-list');
       itemsList.innerHTML = cart.items.map(item => `

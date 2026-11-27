@@ -80,7 +80,7 @@ export class CartValidator {
    * Format friendly cash preparation reminder
    */
   static formatCashTip(elderName: string, amount: number): string {
-    const title = elderName.includes("Papa") ? "Papa" : "Mummy";
+    const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
     return `💵 ${title}, ₹${amount} khula cash taiyaar rakhein (Delivery in 15 se 20 minute)`;
   }
 }
