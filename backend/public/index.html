@@ -843,7 +843,7 @@
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       recognition = new SpeechRecognition();
       recognition.lang = 'hi-IN'; // Code switching
-      recognition.continuous = false;
+      recognition.continuous = true;
       recognition.interimResults = true;
 
       const submitVoiceTranscript = () => {
@@ -876,19 +876,16 @@
           return;
         }
         let combined = '';
-        let isFinal = false;
         for (let i = 0; i < event.results.length; i++) {
-          combined += event.results[i][0].transcript;
-          if (event.results[i].isFinal) isFinal = true;
+          combined += event.results[i][0].transcript + ' ';
         }
         latestTranscript = combined.trim();
         document.getElementById('text-input').value = latestTranscript;
 
-        if (isFinal) {
-          submitVoiceTranscript();
-        } else {
-          if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
-          speechSilenceTimer = setTimeout(submitVoiceTranscript, 1500);
+        // Always wait 1.25s of trailing silence after any word (allows 700-800ms elder pauses)
+        if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
+        if (latestTranscript) {
+          speechSilenceTimer = setTimeout(submitVoiceTranscript, 1250);
         }
       };
 
