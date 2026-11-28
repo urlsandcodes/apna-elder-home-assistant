@@ -257,8 +257,8 @@
       this.speed = 1.0;
       this.bobOffset = 0;
 
-      // Warm Golden Yellow color palette configuration
-      this.colors = ["#fbbf24", "#f59e0b", "#fde047", "#fffbeb"];
+      // Single-tone Warm Golden Yellow color configuration
+      this.colors = ["#fbbf24", "#fbbf24", "#f59e0b", "#fbbf24"];
       this.gl = null;
       this.program = null;
       this.u = {};
@@ -358,11 +358,11 @@
       gl.uniform1f(u.scaleN, 3.0);
       gl.uniform1f(u.chroma, 1.0);
       gl.uniform1f(u.contrast, 1.0);
-      gl.uniform1f(u.flow, 0.65);
-      gl.uniform1f(u.glow, 0.1);
-      gl.uniform1f(u.grain, 0.4);
-      gl.uniform1f(u.inner, 0.38);
-      gl.uniform1f(u.irid, 0.15);
+      gl.uniform1f(u.flow, 0.35);
+      gl.uniform1f(u.glow, 0.0);
+      gl.uniform1f(u.grain, 0.25);
+      gl.uniform1f(u.inner, 0.25);
+      gl.uniform1f(u.irid, 0.0);
       gl.uniform3f(u.light, -0.6, -1.0, 0.65);
       gl.uniform1f(u.refract, 0.25);
       gl.uniform1f(u.rim, 1.3);
@@ -462,35 +462,18 @@
     setState(newState) {
       this.state = newState;
 
-      // Adjust animation speed and colors according to state
+      // Adjust animation speed and gaze according to state (no sun-like glow)
       if (newState === "idle") {
-        this.speed = 1.0;
+        this.speed = 0.8;
         this.targetGaze = { x: 0, y: 0 };
-        if (this.ambientGlow) {
-          this.ambientGlow.style.background = "radial-gradient(circle, #fbbf24 0%, #f59e0b 45%, #fde047 75%, transparent 100%)";
-          this.ambientGlow.style.opacity = "0.45";
-        }
       } else if (newState === "listening") {
-        this.speed = 1.6;
-        if (this.ambientGlow) {
-          this.ambientGlow.style.background = "radial-gradient(circle, #34d399 0%, #fbbf24 45%, #f59e0b 75%, transparent 100%)";
-          this.ambientGlow.style.opacity = "0.7";
-        }
+        this.speed = 1.4;
       } else if (newState === "thinking") {
-        this.speed = 3.2; // Fast flow while thinking
-        // Thinking saccade: glance up and to the side
+        this.speed = 2.4;
         this.targetGaze = { x: -3.2, y: -4.2 };
-        if (this.ambientGlow) {
-          this.ambientGlow.style.background = "radial-gradient(circle, #f59e0b 0%, #fbbf24 45%, #ea580c 75%, transparent 100%)";
-          this.ambientGlow.style.opacity = "0.8";
-        }
       } else if (newState === "speaking") {
-        this.speed = 2.0;
+        this.speed = 1.8;
         this.targetGaze = { x: 0, y: 0 };
-        if (this.ambientGlow) {
-          this.ambientGlow.style.background = "radial-gradient(circle, #fde047 0%, #fbbf24 45%, #34d399 75%, transparent 100%)";
-          this.ambientGlow.style.opacity = "0.7";
-        }
       }
     }
 
