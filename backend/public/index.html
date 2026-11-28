@@ -977,6 +977,7 @@
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = 'hi-IN';
           utterance.rate = 0.95;
+          utterance.volume = 0.45;
 
           utterance.onstart = () => {
             isSpeakingTTS = true;
