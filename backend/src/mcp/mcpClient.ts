@@ -42,6 +42,7 @@ const SANDBOX_ITEMS: CommerceItem[] = [
   { id: "sw_food_01", name: "Dal Makhani with 2 Butter Naan", price: 280, category: "FOOD", available: true, etaMinutes: 30, restaurantOrStore: "Punjab Grill" },
   { id: "sw_food_02", name: "Paneer Butter Masala (Half)", price: 240, category: "FOOD", available: true, etaMinutes: 25, restaurantOrStore: "Haldiram's" },
   { id: "sw_food_03", name: "Khichdi & Dahi Thali (Comfort Meal)", price: 180, category: "FOOD", available: true, etaMinutes: 20, restaurantOrStore: "Great Indian Khichdi" },
+  { id: "sw_food_04", name: "Punjabi Samosa & Chutney (Plate of 4)", price: 120, category: "FOOD", available: true, etaMinutes: 20, restaurantOrStore: "Haldiram's" },
 ];
 
 export class McpClientManager {

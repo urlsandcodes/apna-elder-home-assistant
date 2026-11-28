@@ -25,9 +25,27 @@ export async function routerNode(state: ApnaAgentStateType): Promise<Partial<Apn
     };
   }
 
-  // 3. Affirmation / Confirmation ("Haan", "Kar do", "Okay", "Confirm")
-  const confirmWords = ["haan kar do", "kar do", "kardo", "mangwa do", "theek hai kar do", "okay", "confirm", "haan beta", "haan"];
-  if (confirmWords.some((w) => text === w || text.startsWith(w) || text.includes("haan kar do"))) {
+  // 3. Cancellation ("Nahi rehne do", "Cancel", "Mat karo", "नहीं रहने दो")
+  const cancelRegex = /(nahi\s*rehne|rehne\s*do|rehendo|cancel|mat\s*karo|nahi\s*chahiye|नहीं\s*चाहिए|रहने\s*दो|कैंसिल|मत\s*करो|नहीं)/i;
+  if (cancelRegex.test(text)) {
+    return { classifiedIntent: "CANCELLATION" };
+  }
+
+  // 4. Cart Inquiries ("Cart me kya hai?", "कार्ट में क्या है?", "कार्ड में क्या है?", "Total kitna hua?")
+  const cartInquiryRegex = /(cart|कार्ट|कार्ड|card\s+me|total|टोटल|kitna|कितना|कितने|price|कीमत|kya\s+hai|क्या\s+है|bill|बिल)/i;
+  if (cartInquiryRegex.test(text)) {
+    return { classifiedIntent: "CART_INQUIRY" };
+  }
+
+  // 5. Grocery / Food / Restock requests (Devanagari + Hinglish + English)
+  const commerceRegex = /(doodh|दूध|milk|bread|ब्रेड|atta|आटा|chai|चाय|tea|cheeni|चीनी|sugar|dawai|दवाई|दवा|medicine|dolo|डोलो|khana|खाना|खाने|samosa|समोसा|paneer|पनीर|dal|दाल|khichdi|खिचड़ी|guest|गेस्ट|मेहमान|snacks|नाश्ता|party|पार्टी|khatam|khatm|खत्म|ख़त्म|nahi\s+hai|नहीं\s+है|swiggy|instamart)/i;
+  if (commerceRegex.test(text)) {
+    return { classifiedIntent: "COMMERCE_RESTOCK" };
+  }
+
+  // 6. Affirmation / Confirmation ("Haan", "Kar do", "Okay", "Confirm", "हाँ कर दो")
+  const confirmRegex = /(haan|han|हां|हाँ|kar\s*do|kardo|कर\s*दो|करदो|mangwa\s*do|manga\s*do|मंगवा\s*दो|मंगा\s*दो|theek\s*hai|ठीक\s*है|okay|ok|confirm|कन्फर्म|yes)/i;
+  if (confirmRegex.test(text)) {
     // GATE: Only allow confirmation if there is an active cart in PENDING_CONFIRMATION state!
     if (state.activeCart && state.status === "PENDING_CONFIRMATION") {
       return { classifiedIntent: "AFFIRMATION" };
@@ -36,27 +54,12 @@ export async function routerNode(state: ApnaAgentStateType): Promise<Partial<Apn
     return { classifiedIntent: "OUT_OF_SCOPE" };
   }
 
-  // 4. Cancellation ("Nahi rehne do", "Cancel", "Mat karo")
-  const cancelWords = ["nahi rehne do", "rehne do", "cancel", "mat karo", "nahi chahiye", "rehendo"];
-  if (cancelWords.some((w) => text.includes(w))) {
-    return { classifiedIntent: "CANCELLATION" };
-  }
-
-  // 5. Cart Inquiries ("Cart me kya hai?", "Total kitna hua?")
-  if (text.includes("cart me kya") || text.includes("cart mein kya") || text.includes("kya hai cart") ||
-      text.includes("total") || text.includes("kitna hua") || text.includes("price") || text.includes("kitne rupaye")) {
-    return { classifiedIntent: "CART_INQUIRY" };
-  }
-
-  // 6. Grocery / Food / Restock requests
-  const commerceKeywords = ["doodh", "milk", "bread", "atta", "chai", "tea", "cheeni", "sugar",
-    "dawai", "medicine", "dolo", "khana", "paneer", "dal makhani", "khatam", "khatm", "nahi hai",
-    "manga do", "mangwa do", "order", "swiggy", "instamart"];
-  if (commerceKeywords.some((w) => text.includes(w))) {
+  // 7. Generic order verb without item ("manga do", "order karo")
+  if (/(manga\s*do|mangwa\s*do|order|मंगा\s*दो|मंगवा\s*दो|ऑर्डर)/i.test(text)) {
     return { classifiedIntent: "COMMERCE_RESTOCK" };
   }
 
-  // 7. General / Out of scope
+  // 8. General / Out of scope
   return { classifiedIntent: "OUT_OF_SCOPE" };
 }
 

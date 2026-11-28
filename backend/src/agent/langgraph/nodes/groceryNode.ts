@@ -16,7 +16,7 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
   const { householdId, approvalLimit, elderName } = state;
 
   // 1. Party / Large Food Order (> ₹500 Guardrail test)
-  if (text.includes("party") || text.includes("4 dal makhani") || text.includes("6 paneer")) {
+  if (/(party|पार्टी|4 dal makhani|6 paneer)/i.test(text)) {
     const dalItem = (await McpClientManager.searchFood("dal makhani"))[0];
     const paneerItem = (await McpClientManager.searchFood("paneer"))[0];
     const cart = McpClientManager.createCart([
@@ -35,17 +35,31 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
     };
   }
 
-  // 2. Identify staple or food item
+  // 2. Identify staple or food item (supports Devanagari + Hinglish + English)
   let matchedItem = "Doodh";
   let isFood = false;
 
-  if (text.includes("bread")) matchedItem = "Bread";
-  else if (text.includes("atta")) matchedItem = "Atta";
-  else if (text.includes("chai") || text.includes("tea")) matchedItem = "Tea";
-  else if (text.includes("cheeni") || text.includes("sugar")) matchedItem = "Sugar";
-  else if (text.includes("dawai") || text.includes("dolo") || text.includes("medicine")) matchedItem = "Paracetamol 650";
-  else if (text.includes("dal makhani") || text.includes("khana") || text.includes("paneer")) {
-    matchedItem = text.includes("paneer") ? "paneer" : "dal makhani";
+  if (/(samosa|समोसा|guest|गेस्ट|मेहमान|snacks|नाश्ता)/i.test(text)) {
+    matchedItem = "samosa";
+    isFood = true;
+  } else if (/(bread|ब्रेड)/i.test(text)) {
+    matchedItem = "Bread";
+  } else if (/(atta|आटा)/i.test(text)) {
+    matchedItem = "Atta";
+  } else if (/(chai|चाय|tea)/i.test(text)) {
+    matchedItem = "Tea";
+  } else if (/(cheeni|चीनी|sugar)/i.test(text)) {
+    matchedItem = "Sugar";
+  } else if (/(dawai|दवाई|दवा|dolo|डोलो|medicine|paracetamol)/i.test(text)) {
+    matchedItem = "Paracetamol 650";
+  } else if (/(paneer|पनीर)/i.test(text)) {
+    matchedItem = "paneer";
+    isFood = true;
+  } else if (/(dal|दाल)/i.test(text)) {
+    matchedItem = "dal makhani";
+    isFood = true;
+  } else if (/(khichdi|खिचड़ी|khana|खाना|खाने)/i.test(text)) {
+    matchedItem = "khichdi";
     isFood = true;
   }
 
