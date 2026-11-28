@@ -63,12 +63,33 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
     isFood = true;
   }
 
+  const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
+
+  // 2b. Pantry Availability Inquiry ("bread h kya?", "doodh hai kya?", "atta bacha hai?")
+  const isPantryInquiry =
+    /(hai\s*kya|h\s*kya|है\s*क्या|bacha\s*hai|बचा\s*है|stock|ghar\s*mein\s*hai|ghar\s*par\s*hai|do\s+we\s+have)/i.test(text) &&
+    !/(khatam|khatm|खत्म|manga\s*do|mangwa\s*do|मंगा\s*दो|order)/i.test(text);
+
+  if (isPantryInquiry && !isFood) {
+    const pantryItem = await InventoryService.findItem(householdId, matchedItem);
+    if (pantryItem && pantryItem.status === "IN_STOCK") {
+      const brandNote = pantryItem.preferredBrand ? ` (${pantryItem.preferredBrand})` : "";
+      const spoken = `Haan ${title}, ghar par ${pantryItem.itemName}${brandNote} abhi stock mein hai. Kya aapko aur mangwana hai?`;
+      return {
+        status: "NONE",
+        inventoryUpdated: null,
+        messages: [new AIMessage(spoken)],
+      };
+    }
+  }
+
   // 3. 24-Hour Duplicate Item Check
   const isDuplicate = await CartValidator.hasOrderedInLast24Hours(householdId, matchedItem);
 
-  // 4. Update Inventory Table
+  // 4. Update Inventory Table ONLY when user explicitly says item is finished/out of stock
+  const isExplicitlyOutOfStock = /(khatam|khatm|खत्म|ख़त्म|nahi\s+hai|नहीं\s+है|finish|empty|out\s+of\s+stock)/i.test(text);
   let invUpdated = null;
-  if (!isFood) {
+  if (!isFood && isExplicitlyOutOfStock) {
     const updated = await InventoryService.updateStatus({
       householdId,
       itemName: matchedItem,
@@ -91,7 +112,6 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
 
   // 6. Spend Guardrail Check
   const isAboveLimit = cart.grandTotal > approvalLimit;
-  const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
 
   let spoken = "";
   if (isAboveLimit) {
