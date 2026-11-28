@@ -8,7 +8,7 @@
 
 ---
 
-## Slide 1: Problem & Solution
+## Problem & Solution
 
 ### The Problem
 In urban India, elderly parents living alone face digital disenfranchisement. Quick-commerce apps (Swiggy, Blinkit, Zepto) are built for digital natives—cluttered with tiny English fonts, flash sales, modal ads, nested menus, and multi-step OTP/UPI payment barriers. 
@@ -24,7 +24,7 @@ Apna is a voice-first ambient personal assistant engineered specifically for Ind
 
 ---
 
-## Slide 2: Who It Is For & Market Size
+## Who It Is For & Market Size
 
 ### Target Demographic
 - **Primary Users (Elders):** Senior citizens (aged 60+) managing independent households in Tier-1 and Tier-2 Indian cities.
@@ -37,7 +37,7 @@ Apna is a voice-first ambient personal assistant engineered specifically for Ind
 
 ---
 
-## Slide 3: What It Depends On & Failover Architecture
+## What It Depends On & Failover Architecture
 
 Apna is architected with multi-tiered resilience so that external API failures or cost surges never disrupt an elder’s access to food and essentials:
 
@@ -50,16 +50,16 @@ Apna is architected with multi-tiered resilience so that external API failures o
 
 ---
 
-## Slide 4: Launch & Growth Plan
+## Launch & Growth Plan
 
-### Phase 1: High-Trust Beachhead (Months 1–3)
-- **Gated Communities & Senior Living:** Partner with Resident Welfare Associations (RWAs) in senior-dense urban pockets (NCR, Pune, Bengaluru, Chennai) and dedicated senior living facilities (Ashiana, Columbia Pacific).
-- **Physical "Smart Calling" Setup:** Distribute simple tablet docks with large high-contrast tactile buttons for dining tables and refrigerators.
+### Phase 1: Gated Societies & Marketing Campaigns (Months 1–3)
+- **Gated Societies:** Partner with Resident Welfare Associations (RWAs) in senior-dense gated societies across urban hubs (NCR, Pune, Bengaluru, Chennai).
+- **Marketing Campaigns:** Run targeted local awareness campaigns inside residential communities and caregiver channels to onboard families effortlessly.
 
-### Phase 2: Caregiver B2C Viral Loop (Months 4–8)
-- **WhatsApp Caregiver Ingress:** Adult children can onboard their parents in 60 seconds by sending a single WhatsApp message with their parents' address and pre-linking a Swiggy Money Wallet or ₹500/day limit.
+### Phase 2: Corporate Tie-Ups & Dual-Sync Loop (Months 4–8)
+- **Corporate Employee Tie-Ups:** Partner with companies to introduce Apna to their relocated employees as an eldercare benefit, offering a **₹50–₹100 starter wallet credit** for their parents' first orders.
 - **Dual-Sync Delight:** Every time an elder completes an order, the child receives a peace-of-mind summary on WhatsApp (*"Ma ordered Amul milk. Delivered in 14 mins"*), driving organic word-of-mouth referral among corporate professionals.
 
-### Phase 3: Monetization & B2B Expansion (Months 9+)
-- **Freemium Caregiver Subscription:** Free core voice ordering; premium tier (₹299/month) unlocks medicine schedule tracking, anticipatory restock predictions, and dedicated SOS concierge.
-- **Affiliate & Commerce Commission:** Partner affiliate margins via Swiggy / quick-commerce APIs.
+### Phase 3: Monetization (Months 9+)
+- **Freemium Caregiver Subscription:** Free core voice ordering; premium tier unlocks medicine schedule tracking, anticipatory restock predictions, and dedicated SOS concierge.
+- **Affiliates & Commerce Commissions:** Partner affiliate margins and commerce commissions via Swiggy / quick-commerce APIs.
