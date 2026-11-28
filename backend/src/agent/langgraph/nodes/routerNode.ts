@@ -38,7 +38,7 @@ export async function routerNode(state: ApnaAgentStateType): Promise<Partial<Apn
   }
 
   // 5. Grocery / Food / Restock requests (Devanagari + Hinglish + English)
-  const commerceRegex = /(doodh|दूध|milk|bread|ब्रेड|atta|आटा|chai|चाय|tea|cheeni|चीनी|sugar|dawai|दवाई|दवा|medicine|dolo|डोलो|khana|खाना|खाने|samosa|समोसा|paneer|पनीर|dal|दाल|khichdi|खिचड़ी|guest|गेस्ट|मेहमान|snacks|नाश्ता|party|पार्टी|khatam|khatm|खत्म|ख़त्म|nahi\s+hai|नहीं\s+है|swiggy|instamart)/i;
+  const commerceRegex = /(doodh|दूध|milk|bread|ब्रेड|atta|आटा|chai|चाय|tea|cheeni|चीनी|sugar|dawai|दवाई|दवा|medicine|dolo|डोलो|khana|खाना|खाने|samosa|समोसा|dhokla|ढोकला|gulab\s*jamun|गुलाब\s*जामुन|mithai|मिठाई|paneer|पनीर|dal|दाल|khichdi|खिचड़ी|guest|गेस्ट|mehman|मेहमान|snacks|नाश्ता|party|पार्टी|khatam|khatm|खत्म|ख़त्म|nahi\s+hai|नहीं\s+है|swiggy|instamart)/i;
   if (commerceRegex.test(text)) {
     return { classifiedIntent: "COMMERCE_RESTOCK" };
   }

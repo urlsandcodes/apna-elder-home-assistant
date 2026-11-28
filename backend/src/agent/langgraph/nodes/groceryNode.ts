@@ -35,13 +35,23 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
     };
   }
 
-  // 2. Identify staple or food item (supports Devanagari + Hinglish + English)
-  let matchedItem = "Doodh";
-  let isFood = false;
+  // 2. Identify multi-item Swiggy Food OR single Instamart staple (Devanagari + Hinglish + English)
+  const foodQueries: string[] = [];
+  if (/(samosa|समोसा)/i.test(text)) foodQueries.push("samosa");
+  if (/(dhokla|ढोकला)/i.test(text)) foodQueries.push("dhokla");
+  if (/(gulab\s*jamun|गुलाब\s*जामुन|mithai|मिठाई)/i.test(text)) foodQueries.push("gulab jamun");
+  if (/(paneer|पनीर)/i.test(text)) foodQueries.push("paneer");
+  if (/(dal|दाल)/i.test(text)) foodQueries.push("dal makhani");
+  if (/(khichdi|खिचड़ी)/i.test(text)) foodQueries.push("khichdi");
 
-  if (/(samosa|समोसा|guest|गेस्ट|मेहमान|snacks|नाश्ता)/i.test(text)) {
-    matchedItem = "samosa";
-    isFood = true;
+  if (foodQueries.length === 0 && /(guest|गेस्ट|mehman|मेहमान|snacks|नाश्ता|khana|खाना|खाने)/i.test(text)) {
+    foodQueries.push("samosa");
+  }
+
+  let matchedItem = "Doodh";
+  const isFood = foodQueries.length > 0;
+  if (isFood) {
+    matchedItem = foodQueries[0];
   } else if (/(bread|ब्रेड)/i.test(text)) {
     matchedItem = "Bread";
   } else if (/(atta|आटा)/i.test(text)) {
@@ -52,15 +62,6 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
     matchedItem = "Sugar";
   } else if (/(dawai|दवाई|दवा|dolo|डोलो|medicine|paracetamol)/i.test(text)) {
     matchedItem = "Paracetamol 650";
-  } else if (/(paneer|पनीर)/i.test(text)) {
-    matchedItem = "paneer";
-    isFood = true;
-  } else if (/(dal|दाल)/i.test(text)) {
-    matchedItem = "dal makhani";
-    isFood = true;
-  } else if (/(khichdi|खिचड़ी|khana|खाना|खाने)/i.test(text)) {
-    matchedItem = "khichdi";
-    isFood = true;
   }
 
   const title = elderName.toLowerCase().includes("papa") ? "Papa" : "Ma";
@@ -102,13 +103,20 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
     };
   }
 
-  // 5. Query Swiggy MCP Engine
-  const commerceMatches = isFood 
-    ? await McpClientManager.searchFood(matchedItem)
-    : await McpClientManager.searchInstamart(matchedItem);
+  // 5. Query Swiggy MCP Engine (supports multi-item Swiggy Food or single Instamart item)
+  const cartItemsInput = [];
+  if (isFood) {
+    for (const q of foodQueries) {
+      const matches = await McpClientManager.searchFood(q);
+      if (matches[0]) cartItemsInput.push({ item: matches[0], quantity: 1 });
+    }
+  } else {
+    const matches = await McpClientManager.searchInstamart(matchedItem);
+    cartItemsInput.push({ item: matches[0], quantity: 1 });
+  }
 
-  const chosen = commerceMatches[0];
-  const cart = McpClientManager.createCart([{ item: chosen, quantity: 1 }]);
+  const cart = McpClientManager.createCart(cartItemsInput);
+  const itemsLabel = cartItemsInput.map((ci) => ci.item.name).join(" aur ");
 
   // 6. Spend Guardrail Check
   const isAboveLimit = cart.grandTotal > approvalLimit;
@@ -127,9 +135,9 @@ export async function groceryNode(state: ApnaAgentStateType): Promise<Partial<Ap
 
   // Under ₹500: Stage 60s confirmation modal
   if (isDuplicate) {
-    spoken = `${title}, yeh item pichle 24 ghante mein bhi aaya tha. Maine ₹${cart.grandTotal} ka ${chosen.name} cart mein jod diya hai. Kya confirm kar doon?`;
+    spoken = `${title}, yeh item pichle 24 ghante mein bhi aaya tha. Maine ₹${cart.grandTotal} ka ${itemsLabel} cart mein jod diya hai. Kya confirm kar doon?`;
   } else {
-    spoken = `${title}, maine ${chosen.name} cart mein jod diya hai. Delivery ke sath kul ₹${cart.grandTotal} hua hai. Kya order confirm kar doon?`;
+    spoken = `${title}, maine ${itemsLabel} cart mein jod diya hai. Delivery ke sath kul ₹${cart.grandTotal} hua hai. Kya order confirm kar doon?`;
   }
 
   const cashTip = CartValidator.formatCashTip(elderName, cart.grandTotal);
