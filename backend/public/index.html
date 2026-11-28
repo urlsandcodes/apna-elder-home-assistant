@@ -198,7 +198,6 @@
               </span>
               <span class="text-xs font-medium text-slate-400" id="i18n-intents-sub">1-Click Voice Testing</span>
             </div>
-            <span class="text-xs font-bold text-slate-500" id="i18n-intents-badge">Simulate Utterances</span>
           </div>
           
           <p class="text-xs text-slate-600 mt-2.5 mb-4" id="i18n-intents-tip">Click any button below to simulate an elder speaking to Apna in the mobile emulator:</p>
@@ -289,7 +288,6 @@
                   <h4 class="text-sm font-extrabold text-slate-900">Shivam Sheoran</h4>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800" id="i18n-caregiver-role">Son / Primary Caregiver</span>
                 </div>
-                <div class="text-xs text-slate-500 mt-0.5 font-mono">shiva****yo6@gmail.com</div>
                 <div class="flex items-center gap-2 mt-1.5">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100/90 text-emerald-800">
                     <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.347.491 1.2.534 1.288.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.353.101.174.449.741.964 1.2.662.591 1.221.774 1.394.86.173.086.275.072.376-.044.101-.116.433-.506.549-.679.116-.173.231-.145.39-.087s1.011.477 1.184.564c.173.087.289.13.332.202.043.073.043.419-.101.824z"/></svg>
@@ -304,16 +302,6 @@
               <div><span class="text-slate-400">Linked Home:</span> <span class="font-bold text-slate-800">Lucknow (Ma's Home)</span></div>
               <div><span class="text-slate-400">Family Wallet:</span> <span class="font-bold text-emerald-600">₹1,240 Active</span></div>
             </div>
-          </div>
-
-          <!-- Alert Guardrail Notification Pill -->
-          <div class="p-3 bg-amber-50/80 border border-amber-200/70 rounded-xl space-y-1">
-            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900" id="i18n-caregiver-alert-title">
-              <span>🛡️ Caregiver Guardrail Notification</span>
-            </div>
-            <p class="text-[11px] text-amber-800 leading-relaxed" id="i18n-caregiver-alert-desc">
-              Any order exceeding ₹500 or containing restricted items immediately dispatches a WhatsApp approval link to Shivam before payment is processed.
-            </p>
           </div>
         </div>
 
@@ -707,7 +695,7 @@
       document.getElementById('nav-sub').innerText = t.navSub;
       document.getElementById('i18n-intents-tag').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> ${t.intentsTag}`;
       document.getElementById('i18n-intents-sub').innerText = t.intentsSub;
-      document.getElementById('i18n-intents-badge').innerText = t.intentsBadge;
+      if (document.getElementById('i18n-intents-badge')) document.getElementById('i18n-intents-badge').innerText = t.intentsBadge;
       document.getElementById('i18n-intents-tip').innerText = t.intentsTip;
 
       document.getElementById('i18n-intent1').innerText = t.intent1;
@@ -726,8 +714,8 @@
       document.getElementById('i18n-caregiver-header').innerText = t.caregiverHeader;
       document.getElementById('i18n-caregiver-sub').innerText = t.caregiverSub;
       document.getElementById('i18n-caregiver-role').innerText = t.caregiverRole;
-      document.getElementById('i18n-caregiver-alert-title').innerHTML = t.caregiverAlertTitle;
-      document.getElementById('i18n-caregiver-alert-desc').innerText = t.caregiverAlertDesc;
+      if (document.getElementById('i18n-caregiver-alert-title')) document.getElementById('i18n-caregiver-alert-title').innerHTML = t.caregiverAlertTitle;
+      if (document.getElementById('i18n-caregiver-alert-desc')) document.getElementById('i18n-caregiver-alert-desc').innerText = t.caregiverAlertDesc;
 
       document.getElementById('i18n-pantry-title').innerText = t.pantryTitle;
       document.getElementById('i18n-pantry-sub').innerText = t.pantrySub;
