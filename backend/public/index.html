@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/marvel-devices.css">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/ai-orb-face.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -451,23 +452,22 @@
                     <h3 class="text-xl font-black text-slate-900 tracking-tight" id="m-hero-title">Speak to Apna</h3>
                   </div>
 
-                  <!-- Elder-Friendly Warm Golden Mic Orb -->
-                  <div id="ai-orb-wrapper" onclick="toggleListening()" class="relative cursor-pointer select-none group w-44 h-44 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2">
-                    <!-- Soft Diffused Warm Golden/Saffron Aura -->
-                    <div id="orb-ambient-glow" class="absolute inset-0 rounded-full blur-2xl animate-warm-breathe transition-all duration-500 pointer-events-none" style="background: radial-gradient(circle, rgba(251, 191, 36, 0.7) 0%, rgba(245, 158, 11, 0.4) 45%, rgba(251, 146, 60, 0.15) 70%, transparent 100%);"></div>
-
-                    <!-- Listening Emerald Ripples (Hidden by default) -->
-                    <div id="orb-ripple-1" class="hidden absolute inset-4 rounded-full border-4 border-emerald-400/70 pointer-events-none animate-emerald-ripple"></div>
-                    <div id="orb-ripple-2" class="hidden absolute inset-4 rounded-full border-4 border-emerald-300/50 pointer-events-none animate-emerald-ripple-delay"></div>
-
-                    <!-- Thinking Rotating Golden Halo (Hidden by default) -->
-                    <div id="orb-thinking-ring" class="hidden absolute inset-5 rounded-full border-[3px] border-dashed border-amber-500 pointer-events-none animate-golden-spin"></div>
-
-                    <!-- Crisp Tactile Mic Button Core -->
-                    <div id="orb-core-btn" class="relative z-10 w-24 h-24 rounded-full bg-slate-900 border-4 border-amber-200/80 shadow-xl flex items-center justify-center text-white transition-all duration-300">
-                      <svg id="orb-mic-icon" class="w-10 h-10 transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
-                      </svg>
+                  <!-- SmoothUI AI Orb Face (Warm Golden Yellow) -->
+                  <div id="ai-orb-wrapper" onclick="toggleListening()" class="relative cursor-pointer select-none group w-36 h-36 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2">
+                    <div id="orb-ambient-glow" class="absolute inset-2 rounded-full blur-xl opacity-45 transition-all duration-700 pointer-events-none" style="background: radial-gradient(circle, #fbbf24 0%, #f59e0b 45%, #fde047 75%, transparent 100%);"></div>
+                    <!-- Listening Emerald Ripples -->
+                    <div id="orb-ripple-1" class="hidden absolute inset-0 rounded-full border-4 border-emerald-400/70 pointer-events-none animate-emerald-ripple"></div>
+                    <div id="orb-ripple-2" class="hidden absolute inset-0 rounded-full border-4 border-emerald-300/50 pointer-events-none animate-emerald-ripple-delay"></div>
+                    <!-- Warm Golden CSS Fallback Sphere -->
+                    <div class="absolute inset-2 rounded-full pointer-events-none" style="background: radial-gradient(circle at 35% 32%, #fffbeb 0%, #fde047 38%, #f59e0b 78%, #b45309 100%); box-shadow: inset -4px -4px 12px rgba(180,83,9,0.3), inset 4px 4px 12px rgba(255,255,255,0.7), 0 8px 24px -4px rgba(245, 158, 11, 0.38);"></div>
+                    <canvas id="orb-canvas" class="absolute inset-0 w-full h-full pointer-events-none rounded-full"></canvas>
+                    <svg id="orb-face-svg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 100 100">
+                      <rect id="left-eye" x="28.5" y="31" width="11" height="26" rx="5.5" fill="#1E293B" style="transform-origin: 34px 44px;"></rect>
+                      <rect id="right-eye" x="60.5" y="31" width="11" height="26" rx="5.5" fill="#1E293B" style="transform-origin: 66px 44px;"></rect>
+                      <path id="mouth-arc" d="M42 66 Q50 71 58 66" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" class="opacity-0 transition-opacity duration-300"></path>
+                    </svg>
+                    <div id="orb-mic-badge" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center text-white transition-all">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
                     </div>
                   </div>
 
@@ -834,20 +834,19 @@
       const t = I18N[currentLang];
       const badge = document.getElementById('mic-status-badge');
       const eq = document.getElementById('equalizer-bars');
-      const glow = document.getElementById('orb-ambient-glow');
+      const micBadge = document.getElementById('orb-mic-badge');
       const ripple1 = document.getElementById('orb-ripple-1');
       const ripple2 = document.getElementById('orb-ripple-2');
-      const thinkingRing = document.getElementById('orb-thinking-ring');
-      const coreBtn = document.getElementById('orb-core-btn');
 
-      // Base size depends on whether chat is active
-      const isCompact = chatHistory && chatHistory.length > 0;
-      const sizeClasses = isCompact ? 'w-14 h-14' : 'w-24 h-24';
+      if (window.aiOrbFace) {
+        window.aiOrbFace.setState(state);
+      }
 
-      // Reset rings
       if (ripple1) ripple1.classList.add('hidden');
       if (ripple2) ripple2.classList.add('hidden');
-      if (thinkingRing) thinkingRing.classList.add('hidden');
+
+      const isCompact = chatHistory && chatHistory.length > 0;
+      const badgeSize = isCompact ? 'w-6 h-6' : 'w-8 h-8';
 
       if (state === 'idle') {
         if (badge) {
@@ -855,8 +854,7 @@
           badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> ${t.mTapToSpeak}`;
         }
         if (eq) eq.classList.add('opacity-0');
-        if (glow) glow.style.background = 'radial-gradient(circle, rgba(251, 191, 36, 0.7) 0%, rgba(245, 158, 11, 0.4) 45%, rgba(251, 146, 60, 0.15) 70%, transparent 100%)';
-        if (coreBtn) coreBtn.className = `relative z-10 ${sizeClasses} rounded-full bg-slate-900 border-4 border-amber-200/80 shadow-xl flex items-center justify-center text-white transition-all duration-300`;
+        if (micBadge) micBadge.className = `absolute bottom-0 right-0 ${badgeSize} rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center text-white transition-all`;
       } else if (state === 'listening') {
         if (badge) {
           badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs transition-all cursor-pointer';
@@ -865,25 +863,21 @@
         if (eq) eq.classList.remove('opacity-0');
         if (ripple1) ripple1.classList.remove('hidden');
         if (ripple2) ripple2.classList.remove('hidden');
-        if (glow) glow.style.background = 'radial-gradient(circle, rgba(16, 185, 129, 0.65) 0%, rgba(52, 211, 153, 0.35) 50%, transparent 100%)';
-        if (coreBtn) coreBtn.className = `relative z-10 ${sizeClasses} rounded-full bg-emerald-600 border-4 border-emerald-200 shadow-xl shadow-emerald-500/30 flex items-center justify-center text-white scale-105 transition-all duration-300`;
+        if (micBadge) micBadge.className = `absolute bottom-0 right-0 ${badgeSize} rounded-full bg-emerald-600 border-2 border-white shadow-md flex items-center justify-center text-white animate-pulse transition-all`;
       } else if (state === 'thinking') {
         if (badge) {
           badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 shadow-2xs transition-all cursor-pointer';
           badge.innerHTML = `<span class="text-amber-600 animate-spin">✦</span> ${t.mThinking}`;
         }
         if (eq) eq.classList.add('opacity-0');
-        if (thinkingRing) thinkingRing.classList.remove('hidden');
-        if (glow) glow.style.background = 'radial-gradient(circle, rgba(245, 158, 11, 0.75) 0%, rgba(251, 191, 36, 0.4) 50%, transparent 100%)';
-        if (coreBtn) coreBtn.className = `relative z-10 ${sizeClasses} rounded-full bg-amber-600 border-4 border-amber-200 shadow-xl flex items-center justify-center text-white transition-all duration-300`;
+        if (micBadge) micBadge.className = `absolute bottom-0 right-0 ${badgeSize} rounded-full bg-amber-600 border-2 border-white shadow-md flex items-center justify-center text-white transition-all`;
       } else if (state === 'speaking') {
         if (badge) {
           badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 shadow-2xs transition-all cursor-pointer';
           badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span> ${t.mSpeaking}`;
         }
         if (eq) eq.classList.remove('opacity-0');
-        if (glow) glow.style.background = 'radial-gradient(circle, rgba(251, 191, 36, 0.65) 0%, rgba(59, 130, 246, 0.35) 55%, transparent 100%)';
-        if (coreBtn) coreBtn.className = `relative z-10 ${sizeClasses} rounded-full bg-blue-600 border-4 border-blue-200 shadow-xl flex items-center justify-center text-white transition-all duration-300`;
+        if (micBadge) micBadge.className = `absolute bottom-0 right-0 ${badgeSize} rounded-full bg-blue-600 border-2 border-white shadow-md flex items-center justify-center text-white transition-all`;
       }
     }
 
@@ -1003,8 +997,7 @@
       if (chatHistory.length === 0) {
         container.classList.add('hidden');
         orbSection.className = 'flex-1 flex flex-col items-center justify-center my-auto transition-all duration-300';
-        orbWrapper.className = 'relative cursor-pointer select-none group w-44 h-44 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2';
-        if (orbIcon) orbIcon.className = 'w-10 h-10 transition-all duration-300';
+        orbWrapper.className = 'relative cursor-pointer select-none group w-36 h-36 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2';
         if (heroBox) heroBox.classList.remove('hidden');
         setAgentState(agentState);
         return;
@@ -1013,8 +1006,7 @@
       // Active Chat State: messages in top 2/3, docked orb in bottom 1/3
       container.classList.remove('hidden');
       orbSection.className = 'shrink-0 flex flex-col items-center justify-center pt-1.5 pb-1 border-t border-gray-100 bg-white/70 backdrop-blur-xs transition-all duration-300';
-      orbWrapper.className = 'relative cursor-pointer select-none group w-24 h-24 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-0.5';
-      if (orbIcon) orbIcon.className = 'w-6 h-6 transition-all duration-300';
+      orbWrapper.className = 'relative cursor-pointer select-none group w-20 h-20 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-0.5';
       if (heroBox) heroBox.classList.add('hidden');
       setAgentState(agentState);
 

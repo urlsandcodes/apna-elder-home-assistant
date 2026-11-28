@@ -257,8 +257,8 @@
       this.speed = 1.0;
       this.bobOffset = 0;
 
-      // Color pallete configuration
-      this.colors = ["#c084fc", "#818cf8", "#f472b6", "#ffffff"];
+      // Warm Golden Yellow color palette configuration
+      this.colors = ["#fbbf24", "#f59e0b", "#fde047", "#fffbeb"];
       this.gl = null;
       this.program = null;
       this.u = {};
@@ -467,29 +467,29 @@
         this.speed = 1.0;
         this.targetGaze = { x: 0, y: 0 };
         if (this.ambientGlow) {
-          this.ambientGlow.style.background = "radial-gradient(circle, #818cf8 0%, #c084fc 40%, #f472b6 70%, transparent 100%)";
-          this.ambientGlow.style.opacity = "0.35";
+          this.ambientGlow.style.background = "radial-gradient(circle, #fbbf24 0%, #f59e0b 45%, #fde047 75%, transparent 100%)";
+          this.ambientGlow.style.opacity = "0.45";
         }
       } else if (newState === "listening") {
         this.speed = 1.6;
         if (this.ambientGlow) {
-          this.ambientGlow.style.background = "radial-gradient(circle, #38bdf8 0%, #818cf8 40%, #c084fc 70%, transparent 100%)";
-          this.ambientGlow.style.opacity = "0.65";
+          this.ambientGlow.style.background = "radial-gradient(circle, #34d399 0%, #fbbf24 45%, #f59e0b 75%, transparent 100%)";
+          this.ambientGlow.style.opacity = "0.7";
         }
       } else if (newState === "thinking") {
         this.speed = 3.2; // Fast flow while thinking
         // Thinking saccade: glance up and to the side
         this.targetGaze = { x: -3.2, y: -4.2 };
         if (this.ambientGlow) {
-          this.ambientGlow.style.background = "radial-gradient(circle, #f472b6 0%, #c084fc 40%, #818cf8 70%, transparent 100%)";
-          this.ambientGlow.style.opacity = "0.75";
+          this.ambientGlow.style.background = "radial-gradient(circle, #f59e0b 0%, #fbbf24 45%, #ea580c 75%, transparent 100%)";
+          this.ambientGlow.style.opacity = "0.8";
         }
       } else if (newState === "speaking") {
         this.speed = 2.0;
         this.targetGaze = { x: 0, y: 0 };
         if (this.ambientGlow) {
-          this.ambientGlow.style.background = "radial-gradient(circle, #34d399 0%, #38bdf8 40%, #818cf8 70%, transparent 100%)";
-          this.ambientGlow.style.opacity = "0.65";
+          this.ambientGlow.style.background = "radial-gradient(circle, #fde047 0%, #fbbf24 45%, #34d399 75%, transparent 100%)";
+          this.ambientGlow.style.opacity = "0.7";
         }
       }
     }
