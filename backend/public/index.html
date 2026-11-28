@@ -453,7 +453,7 @@
                   </div>
 
                   <!-- ParticlesOrb (Adapted from voiceorbs.vercel.app/orbs/particles-orb) -->
-                  <div id="ai-orb-wrapper" onclick="toggleListening()" class="relative cursor-pointer select-none group w-36 h-36 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2">
+                  <div id="ai-orb-wrapper" onclick="toggleListening()" class="relative cursor-pointer select-none group w-[180px] h-[180px] flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2">
                     <canvas id="orb-canvas" class="w-full h-full pointer-events-none"></canvas>
                     <div id="orb-mic-badge" class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center text-white transition-all">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
@@ -499,18 +499,20 @@
 
               <!-- ================= 60-SECOND TACTILE CONFIRMATION MODAL (INSIDE PHONE SCREEN) ================= -->
               <div id="confirmation-modal" onclick="if(event.target===this) closeConfirmationModal('DISMISSED')" class="absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex flex-col justify-end p-3 transition-opacity duration-300 hidden">
-                <div id="modal-sheet-container" class="flex flex-col items-center space-y-2.5 transform translate-y-full transition-transform duration-300 ease-out w-full" onclick="event.stopPropagation()">
-                  
-                  <!-- Orb moves upwards with the modal sheet & stays in listening mode -->
-                  <div id="modal-orb-slot" class="flex flex-col items-center justify-center"></div>
-                  <span id="modal-listening-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/95 text-emerald-800 border border-emerald-200 shadow-md">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                    Say "Haan / Kar Do" or "Nahi"
-                  </span>
+                <div id="modal-sheet-container" class="flex flex-col items-center transform translate-y-full transition-transform duration-300 ease-out w-full" onclick="event.stopPropagation()">
 
-                  <!-- Minimized Elder-Friendly Confirmation Card -->
+                  <!-- Minimized Elder-Friendly Confirmation Sheet (White Background Hosts Orb + Card) -->
                   <div class="w-full bg-white rounded-3xl p-4 shadow-2xl border border-gray-100 space-y-3">
                     
+                    <!-- Orb moves upwards inside the white sheet & stays in listening mode -->
+                    <div class="flex flex-col items-center justify-center space-y-1.5 pb-1">
+                      <div id="modal-orb-slot" class="flex flex-col items-center justify-center"></div>
+                      <span id="modal-listening-pill" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        Say "Haan / Kar Do" or "Nahi"
+                      </span>
+                    </div>
+
                     <!-- Header & Thick Countdown Bar -->
                     <div class="space-y-2">
                       <div class="flex items-center justify-between">
@@ -921,12 +923,11 @@
       }
     }
 
-    // Verba-TTS synthesis with visual loader
+    // Verba-TTS synthesis with snappy ~100ms startup
     function speakText(text) {
       const loader = document.getElementById('tts-loader');
       const responseBox = document.getElementById('response-box');
 
-      setAgentState('thinking');
       if (loader) loader.classList.remove('hidden');
       if (responseBox) responseBox.classList.add('hidden');
 
@@ -957,9 +958,9 @@
           setTimeout(() => {
             const modalOpen = !document.getElementById('confirmation-modal').classList.contains('hidden');
             setAgentState(modalOpen ? 'listening' : 'idle');
-          }, 3000);
+          }, 2500);
         }
-      }, 400);
+      }, 100);
     }
 
     let chatHistory = [];
@@ -1015,7 +1016,7 @@
           targetMsg.streaming = false;
           renderChatMessages();
         }
-      }, 45);
+      }, 25);
     }
 
     function renderChatMessages() {
@@ -1029,7 +1030,7 @@
       if (chatHistory.length === 0) {
         container.classList.add('hidden');
         orbSection.className = 'flex-1 flex flex-col items-center justify-center my-auto transition-all duration-300';
-        orbWrapper.className = 'relative cursor-pointer select-none group w-36 h-36 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2';
+        orbWrapper.className = 'relative cursor-pointer select-none group w-[180px] h-[180px] flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2';
         if (heroBox) heroBox.classList.remove('hidden');
         setAgentState(agentState);
         return;
@@ -1038,7 +1039,7 @@
       // Active Chat State: messages in top 2/3, docked orb in bottom 1/3
       container.classList.remove('hidden');
       orbSection.className = 'shrink-0 flex flex-col items-center justify-center pt-1.5 pb-1 border-t border-gray-100 bg-white/70 backdrop-blur-xs transition-all duration-300';
-      orbWrapper.className = 'relative cursor-pointer select-none group w-20 h-20 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-0.5';
+      orbWrapper.className = 'relative cursor-pointer select-none group w-[100px] h-[100px] flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-0.5';
       if (heroBox) heroBox.classList.add('hidden');
       setAgentState(agentState);
 
@@ -1195,11 +1196,11 @@
         </div>
       `).join('');
 
-      // Move Orb to the top of the modal sheet so it transitions upwards with it
+      // Move Orb to the top inside the white modal sheet (+25% size)
       const orbWrapper = document.getElementById('ai-orb-wrapper');
       const modalOrbSlot = document.getElementById('modal-orb-slot');
       if (orbWrapper && modalOrbSlot) {
-        orbWrapper.className = 'relative cursor-pointer select-none group w-24 h-24 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95';
+        orbWrapper.className = 'relative cursor-pointer select-none group w-[120px] h-[120px] flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95';
         modalOrbSlot.appendChild(orbWrapper);
       }
 
