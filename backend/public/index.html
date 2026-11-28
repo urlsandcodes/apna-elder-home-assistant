@@ -481,10 +481,10 @@
                 <!-- 3. Bottom Dock: Exactly ONE Status Pill + Bigger Input & Bigger Button -->
                 <div class="p-3.5 pb-6 bg-white/95 border-t border-gray-100 shrink-0 space-y-2.5">
                   
-                  <!-- Exactly ONE Status Label Just Above Type Box -->
-                  <div class="flex justify-center">
+                  <!-- Exactly ONE Status Label Just Above Type Box (Hidden after first message when idle) -->
+                  <div id="mic-status-container" class="flex justify-center">
                     <span id="mic-status-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-white text-slate-800 border border-gray-200/90 shadow-2xs transition-all cursor-pointer" onclick="toggleListening()">
-                      <span class="w-2 h-2 rounded-full bg-slate-400"></span> Tap Orb to Speak
+                      <span class="w-2 h-2 rounded-full bg-amber-500"></span> Tap Orb to Speak
                     </span>
                   </div>
 
@@ -822,6 +822,7 @@
       agentState = state;
       const t = I18N[currentLang];
       const badge = document.getElementById('mic-status-badge');
+      const statusContainer = document.getElementById('mic-status-container');
       const eq = document.getElementById('equalizer-bars');
       const micBadge = document.getElementById('orb-mic-badge');
 
@@ -831,6 +832,15 @@
 
       const isCompact = chatHistory && chatHistory.length > 0;
       const badgeSize = isCompact ? 'w-6 h-6' : 'w-8 h-8';
+
+      // Remove "Tap Orb to Speak" button once first message exists and idle
+      if (statusContainer) {
+        if (isCompact && state === 'idle') {
+          statusContainer.classList.add('hidden');
+        } else {
+          statusContainer.classList.remove('hidden');
+        }
+      }
 
       if (state === 'idle') {
         if (badge) {
@@ -962,16 +972,57 @@
       });
     }
 
+    let streamInterval = null;
+
     function addChatMessage(role, text, cart = null) {
-      chatHistory.push({ role, text, cart, timestamp: new Date() });
+      chatHistory.push({ role, text, cart, streaming: false, thinking: false, timestamp: new Date() });
       renderChatMessages();
+    }
+
+    function addStreamingPlaceholder() {
+      if (streamInterval) clearInterval(streamInterval);
+      chatHistory.push({ role: 'assistant', text: '', streaming: true, thinking: true, timestamp: new Date() });
+      renderChatMessages();
+    }
+
+    function streamAssistantMessage(fullText, cart = null) {
+      if (streamInterval) clearInterval(streamInterval);
+      let targetMsg = chatHistory[chatHistory.length - 1];
+      if (!targetMsg || targetMsg.role !== 'assistant' || !targetMsg.streaming) {
+        targetMsg = { role: 'assistant', text: '', streaming: true, thinking: false, cart, timestamp: new Date() };
+        chatHistory.push(targetMsg);
+      } else {
+        targetMsg.thinking = false;
+        targetMsg.cart = cart;
+      }
+      renderChatMessages();
+
+      const words = fullText.split(' ');
+      let wordIndex = 0;
+      const container = document.getElementById('messages-container');
+
+      streamInterval = setInterval(() => {
+        if (wordIndex < words.length) {
+          targetMsg.text = words.slice(0, wordIndex + 1).join(' ');
+          wordIndex++;
+          const activeP = document.getElementById('streaming-msg-text');
+          if (activeP) {
+            activeP.innerHTML = `${escapeHtml(targetMsg.text)}<span class="inline-block w-1.5 h-3.5 bg-amber-500 ml-0.5 align-middle animate-pulse rounded-xs"></span>`;
+          }
+          if (container) container.scrollTop = container.scrollHeight;
+        } else {
+          clearInterval(streamInterval);
+          streamInterval = null;
+          targetMsg.streaming = false;
+          renderChatMessages();
+        }
+      }, 45);
     }
 
     function renderChatMessages() {
       const container = document.getElementById('messages-container');
       const orbSection = document.getElementById('orb-section');
       const orbWrapper = document.getElementById('ai-orb-wrapper');
-      const orbIcon = document.getElementById('orb-mic-icon');
       const heroBox = document.getElementById('m-hero-title-box');
 
       if (!container || !orbSection || !orbWrapper) return;
@@ -1001,18 +1052,33 @@
               </div>
             </div>
           `;
+        } else if (msg.thinking) {
+          return `
+            <div class="flex justify-start animate-fadeIn">
+              <div class="bg-white border border-amber-200/80 shadow-2xs px-3.5 py-2.5 rounded-2xl rounded-tl-xs text-xs text-slate-800 max-w-[90%] space-y-1">
+                <div class="flex items-center gap-1 text-[10px] font-bold text-slate-600">
+                  <span>💛 Apna</span>
+                </div>
+                <div class="flex items-center gap-1 py-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-bounce" style="animation-delay: 0ms;"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-bounce" style="animation-delay: 150ms;"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-bounce" style="animation-delay: 300ms;"></span>
+                </div>
+              </div>
+            </div>
+          `;
         } else {
           const escapedSpoken = escapeHtml(msg.text).replace(/'/g, "\\'");
+          const textIdAttr = msg.streaming ? 'id="streaming-msg-text"' : '';
+          const cursorHtml = msg.streaming ? '<span class="inline-block w-1.5 h-3.5 bg-amber-500 ml-0.5 align-middle animate-pulse rounded-xs"></span>' : '';
           return `
             <div class="flex justify-start animate-fadeIn">
               <div class="bg-white border border-gray-200/90 shadow-2xs px-3.5 py-2.5 rounded-2xl rounded-tl-xs text-xs sm:text-sm text-slate-800 max-w-[90%] space-y-1">
                 <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 pb-0.5 border-b border-gray-100">
                   <span class="flex items-center gap-1 text-slate-700">💛 Apna</span>
-                  <button onclick="speakText('${escapedSpoken}')" class="text-blue-600 hover:text-blue-800 font-bold flex items-center gap-0.5">
-                    🔊 Replay
-                  </button>
+                  ${!msg.streaming ? `<button onclick="speakText('${escapedSpoken}')" class="text-blue-600 hover:text-blue-800 font-bold flex items-center gap-0.5">🔊 Replay</button>` : '<span class="text-[9px] text-amber-600 font-semibold">Typing...</span>'}
                 </div>
-                <p class="font-medium text-slate-900 leading-relaxed text-[12px] sm:text-xs">${escapeHtml(msg.text)}</p>
+                <p ${textIdAttr} class="font-medium text-slate-900 leading-relaxed text-[12px] sm:text-xs">${escapeHtml(msg.text)}${cursorHtml}</p>
               </div>
             </div>
           `;
@@ -1038,6 +1104,7 @@
 
       input.value = '';
       addChatMessage('user', utterance);
+      addStreamingPlaceholder();
       setAgentState('thinking');
       const key = 'req_' + Date.now();
 
@@ -1056,7 +1123,7 @@
           const { spokenResponse, cart, actionRequired } = json.data;
           lastSpokenText = spokenResponse;
 
-          addChatMessage('assistant', spokenResponse, cart);
+          streamAssistantMessage(spokenResponse, cart);
           speakText(spokenResponse);
 
           if (cart && actionRequired === "CONFIRM_CART") {
