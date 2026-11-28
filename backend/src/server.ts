@@ -2,9 +2,11 @@ import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { logger } from "./logger/index.js";
 import { McpClientManager } from "./mcp/mcpClient.js";
-import { disconnectPrisma } from "./db/prisma.js";
+import { disconnectPrisma, initPrismaHealth } from "./db/prisma.js";
 
 async function bootstrap() {
+  // Check DB reachability once on boot (avoids 4s timeout per request if offline/paused)
+  await initPrismaHealth();
   // Initialize MCP connection (live or sandbox)
   await McpClientManager.init();
 

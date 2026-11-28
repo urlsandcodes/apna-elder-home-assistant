@@ -870,33 +870,68 @@
       }
     }
 
-    // Web Speech API Initialization
+    // Web Speech API Initialization with fast 650ms silence endpointing
+    let speechSilenceTimer = null;
+    let latestTranscript = '';
+
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       recognition = new SpeechRecognition();
       recognition.lang = 'hi-IN'; // Code switching
       recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.interimResults = true;
+
+      const submitVoiceTranscript = () => {
+        if (speechSilenceTimer) {
+          clearTimeout(speechSilenceTimer);
+          speechSilenceTimer = null;
+        }
+        const text = latestTranscript.trim();
+        if (!text) return;
+        latestTranscript = '';
+        try { recognition.abort(); } catch (e) {}
+        document.getElementById('text-input').value = text;
+        sendUtterance();
+      };
 
       recognition.onstart = () => {
         isListening = true;
+        latestTranscript = '';
         playChime('start');
         setAgentState('listening');
       };
 
       recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        document.getElementById('text-input').value = transcript;
-        sendUtterance();
+        let combined = '';
+        let isFinal = false;
+        for (let i = 0; i < event.results.length; i++) {
+          combined += event.results[i][0].transcript;
+          if (event.results[i].isFinal) isFinal = true;
+        }
+        latestTranscript = combined.trim();
+        document.getElementById('text-input').value = latestTranscript;
+
+        if (isFinal) {
+          submitVoiceTranscript();
+        } else {
+          if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
+          speechSilenceTimer = setTimeout(submitVoiceTranscript, 650);
+        }
       };
 
       recognition.onerror = (e) => {
-        console.warn('Speech error:', e.error);
+        if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
+        if (e.error !== 'aborted') console.warn('Speech error:', e.error);
         stopListening();
       };
 
       recognition.onend = () => {
-        stopListening();
+        if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
+        if (latestTranscript.trim()) {
+          submitVoiceTranscript();
+        } else {
+          stopListening();
+        }
       };
     }
 

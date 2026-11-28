@@ -3,10 +3,25 @@ import { env } from "../config/env.js";
 import { logger } from "../logger/index.js";
 
 let prismaInstance: PrismaClient | null = null;
+let dbUnavailable = false;
+
+export async function initPrismaHealth(): Promise<void> {
+  const client = getPrismaClient();
+  if (!client) return;
+  try {
+    await Promise.race([
+      client.$queryRaw`SELECT 1`,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("DB connect timeout")), 1200)),
+    ]);
+    logger.info("✅ Connected to Supabase PostgreSQL.");
+  } catch {
+    dbUnavailable = true;
+    logger.warn("⚠️ Supabase PostgreSQL unreachable — using instant in-memory store (0ms fallback).");
+  }
+}
 
 export function getPrismaClient(): PrismaClient | null {
-  if (!env.DATABASE_URL) {
-    logger.warn("⚠️ DATABASE_URL is not set. Supabase operations will fall back to local in-memory store.");
+  if (!env.DATABASE_URL || dbUnavailable) {
     return null;
   }
 
