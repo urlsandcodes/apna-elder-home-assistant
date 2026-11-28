@@ -454,9 +454,6 @@
 
                   <!-- ParticlesOrb (Adapted from voiceorbs.vercel.app/orbs/particles-orb) -->
                   <div id="ai-orb-wrapper" onclick="toggleListening()" class="relative cursor-pointer select-none group w-36 h-36 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2">
-                    <!-- Listening Emerald Ripples -->
-                    <div id="orb-ripple-1" class="hidden absolute inset-2 rounded-full border-4 border-emerald-400/70 pointer-events-none animate-emerald-ripple"></div>
-                    <div id="orb-ripple-2" class="hidden absolute inset-2 rounded-full border-4 border-emerald-300/50 pointer-events-none animate-emerald-ripple-delay"></div>
                     <canvas id="orb-canvas" class="w-full h-full pointer-events-none"></canvas>
                     <div id="orb-mic-badge" class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center text-white transition-all">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
@@ -827,15 +824,10 @@
       const badge = document.getElementById('mic-status-badge');
       const eq = document.getElementById('equalizer-bars');
       const micBadge = document.getElementById('orb-mic-badge');
-      const ripple1 = document.getElementById('orb-ripple-1');
-      const ripple2 = document.getElementById('orb-ripple-2');
 
       if (window.aiOrbFace) {
         window.aiOrbFace.setState(state);
       }
-
-      if (ripple1) ripple1.classList.add('hidden');
-      if (ripple2) ripple2.classList.add('hidden');
 
       const isCompact = chatHistory && chatHistory.length > 0;
       const badgeSize = isCompact ? 'w-6 h-6' : 'w-8 h-8';
@@ -853,8 +845,6 @@
           badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span> ${t.mListening}`;
         }
         if (eq) eq.classList.remove('opacity-0');
-        if (ripple1) ripple1.classList.remove('hidden');
-        if (ripple2) ripple2.classList.remove('hidden');
         if (micBadge) micBadge.className = `absolute bottom-0 right-0 ${badgeSize} rounded-full bg-emerald-600 border-2 border-white shadow-md flex items-center justify-center text-white animate-pulse transition-all`;
       } else if (state === 'thinking') {
         if (badge) {
