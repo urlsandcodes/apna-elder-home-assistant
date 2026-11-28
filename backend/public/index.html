@@ -38,6 +38,13 @@
     .pulse-ring {
       animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.15); opacity: 0.5; }
@@ -109,6 +116,7 @@
       <!-- Brand Logo / Title -->
       <div class="flex items-center gap-3">
         <div class="flex items-center gap-1.5 font-extrabold text-xl tracking-tight text-slate-900">
+          <span class="text-xl">💛</span>
           <span>APNA</span>
           <span class="text-orange-500 font-black text-2xl leading-none">.</span>
         </div>
@@ -391,82 +399,84 @@
               </div>
 
               <!-- Mobile App Header Inside Screen -->
-              <div class="px-5 py-2 flex items-center justify-between border-b border-gray-100 bg-white/70 backdrop-blur-xs z-10">
+              <div class="px-5 py-2.5 flex items-center justify-between border-b border-gray-100 bg-white/80 backdrop-blur-xs z-10 shrink-0">
                 <div class="flex items-center gap-1.5 font-black text-base text-slate-900 tracking-tight">
+                  <span class="text-base">💛</span>
                   <span>APNA</span>
                   <span class="text-orange-500 text-lg leading-none">.</span>
                 </div>
-                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200" id="m-header-delivery">
-                  ⚡ 15-20 Min Delivery
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="text-[11px] font-bold text-slate-500" id="m-header-status">Online</span>
+                </div>
               </div>
 
-              <!-- Mobile Body Content Area -->
-              <div class="flex-1 overflow-y-auto px-4 py-3 flex flex-col items-center justify-between space-y-3 z-10">
-                
-                <!-- Greeting / Hero in Mobile -->
-                <div class="text-center pt-1">
-                  <h3 class="text-lg font-black text-slate-900 tracking-tight" id="m-hero-title">Speak to Apna</h3>
-                  <p class="text-xs text-slate-500 mt-0.5" id="m-hero-sub">Tap the orb or speak to order</p>
+              <!-- Mobile Body Area: Top ~2/3 Messages + Bottom ~1/3 Orb Dock -->
+              <div class="flex-1 min-h-0 flex flex-col justify-between overflow-hidden z-10">
+
+                <!-- 1. Previous Messages Scrollable List (Top 2/3 when chats active) -->
+                <div id="messages-container" class="hidden flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0">
+                  <!-- Dynamic chat bubbles injected here -->
                 </div>
 
-                <!-- SmoothUI AI Orb Face (Adapted for Mobile Device) -->
-                <div id="ai-orb-wrapper" onclick="toggleListening()" class="relative cursor-pointer select-none group w-36 h-36 flex items-center justify-center transition-transform duration-300 hover:scale-105 active:scale-95 my-1" title="Tap Orb to Talk">
-                  <div id="orb-ambient-glow" class="absolute inset-2 rounded-full blur-xl opacity-40 transition-all duration-700 pointer-events-none" style="background: radial-gradient(circle, #818cf8 0%, #c084fc 40%, #f472b6 70%, transparent 100%);"></div>
-                  <div class="absolute inset-2 rounded-full pointer-events-none" style="background: radial-gradient(circle at 35% 32%, #ffffff 0%, #c084fc 45%, #7c3aed 80%, #4338ca 100%); box-shadow: inset -4px -4px 12px rgba(0,0,0,0.25), inset 4px 4px 12px rgba(255,255,255,0.6), 0 8px 24px -4px rgba(124, 58, 237, 0.3);"></div>
-                  <canvas id="orb-canvas" class="absolute inset-0 w-full h-full pointer-events-none rounded-full"></canvas>
-                  <svg id="orb-face-svg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 100 100">
-                    <rect id="left-eye" x="28.5" y="31" width="11" height="26" rx="5.5" fill="#0F172A" style="transform-origin: 34px 44px;"></rect>
-                    <rect id="right-eye" x="60.5" y="31" width="11" height="26" rx="5.5" fill="#0F172A" style="transform-origin: 66px 44px;"></rect>
-                    <path id="mouth-arc" d="M42 66 Q50 71 58 66" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" class="opacity-0 transition-opacity duration-300"></path>
-                  </svg>
-                  <div id="orb-mic-badge" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center text-white">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                <!-- 2. Orb & Ambient Interaction Section -->
+                <div id="orb-section" class="flex-1 flex flex-col items-center justify-center my-auto transition-all duration-300">
+                  
+                  <!-- Hero Greeting (Visible only when no chat) -->
+                  <div id="m-hero-title-box" class="text-center pb-2">
+                    <h3 class="text-xl font-black text-slate-900 tracking-tight" id="m-hero-title">Speak to Apna</h3>
+                  </div>
+
+                  <!-- SmoothUI AI Orb Face (Preserved single instance) -->
+                  <div id="ai-orb-wrapper" onclick="toggleListening()" class="relative cursor-pointer select-none group w-36 h-36 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2">
+                    <div id="orb-ambient-glow" class="absolute inset-2 rounded-full blur-xl opacity-40 transition-all duration-700 pointer-events-none" style="background: radial-gradient(circle, #818cf8 0%, #c084fc 40%, #f472b6 70%, transparent 100%);"></div>
+                    <div class="absolute inset-2 rounded-full pointer-events-none" style="background: radial-gradient(circle at 35% 32%, #ffffff 0%, #c084fc 45%, #7c3aed 80%, #4338ca 100%); box-shadow: inset -4px -4px 12px rgba(0,0,0,0.25), inset 4px 4px 12px rgba(255,255,255,0.6), 0 8px 24px -4px rgba(124, 58, 237, 0.3);"></div>
+                    <canvas id="orb-canvas" class="absolute inset-0 w-full h-full pointer-events-none rounded-full"></canvas>
+                    <svg id="orb-face-svg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 100 100">
+                      <rect id="left-eye" x="28.5" y="31" width="11" height="26" rx="5.5" fill="#0F172A" style="transform-origin: 34px 44px;"></rect>
+                      <rect id="right-eye" x="60.5" y="31" width="11" height="26" rx="5.5" fill="#0F172A" style="transform-origin: 66px 44px;"></rect>
+                      <path id="mouth-arc" d="M42 66 Q50 71 58 66" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" class="opacity-0 transition-opacity duration-300"></path>
+                    </svg>
+                    <div id="orb-mic-badge" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center text-white">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                    </div>
+                  </div>
+
+                  <!-- Animated Equalizer Bars -->
+                  <div id="equalizer-bars" class="opacity-0 transition-opacity duration-300 flex items-center justify-center gap-1 h-4 pointer-events-none my-1">
+                    <div class="sound-bar h-2"></div>
+                    <div class="sound-bar h-4"></div>
+                    <div class="sound-bar h-5"></div>
+                    <div class="sound-bar h-5"></div>
+                    <div class="sound-bar h-3"></div>
+                    <div class="sound-bar h-2"></div>
+                  </div>
+
+                  <!-- TTS Synthesis Inline Indicator -->
+                  <div id="tts-loader" class="hidden px-3 py-1 bg-indigo-50 border border-indigo-200 rounded-full flex items-center gap-1.5 text-[10px] font-bold text-indigo-900 animate-pulse mt-1">
+                    <svg class="w-3 h-3 text-indigo-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                    <span>Speaking to Ma...</span>
+                  </div>
+
+                </div>
+
+                <!-- 3. Bottom Dock: Exactly ONE Status Pill + Bigger Input & Bigger Button -->
+                <div class="p-3.5 bg-white/95 border-t border-gray-100 shrink-0 space-y-2">
+                  
+                  <!-- Exactly ONE Status Label Just Above Type Box -->
+                  <div class="flex justify-center">
+                    <span id="mic-status-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-white text-slate-800 border border-gray-200/90 shadow-2xs transition-all cursor-pointer" onclick="toggleListening()">
+                      <span class="w-2 h-2 rounded-full bg-slate-400"></span> Tap Orb to Speak
+                    </span>
+                  </div>
+
+                  <!-- Bigger Typebox and Bigger Send Button -->
+                  <div class="flex gap-2">
+                    <input id="text-input" type="text" placeholder="Type here or tap orb..." onkeydown="if(event.key==='Enter') sendUtterance()" class="flex-1 bg-white border-2 border-gray-200 focus:border-blue-500 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-100 transition shadow-2xs">
+                    <button onclick="sendUtterance()" class="px-5 py-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-extrabold text-sm rounded-2xl shadow-sm transition flex items-center justify-center" id="m-send-btn">Send</button>
                   </div>
                 </div>
 
-                <!-- Animated Equalizer Bars -->
-                <div id="equalizer-bars" class="opacity-0 transition-opacity duration-300 flex items-center justify-center gap-1 h-5 pointer-events-none">
-                  <div class="sound-bar h-2"></div>
-                  <div class="sound-bar h-4"></div>
-                  <div class="sound-bar h-5"></div>
-                  <div class="sound-bar h-5"></div>
-                  <div class="sound-bar h-3"></div>
-                  <div class="sound-bar h-2"></div>
-                </div>
-
-                <!-- Dynamic Status Pill Badge -->
-                <div>
-                  <span id="mic-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-800 border border-gray-200/90 shadow-2xs transition-all">
-                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Tap Orb to Speak
-                  </span>
-                </div>
-
-                <!-- TTS Synthesis Loader -->
-                <div id="tts-loader" class="hidden w-full p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center justify-between text-[11px] font-bold text-indigo-900 animate-pulse">
-                  <span class="flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-indigo-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                    Synthesizing voice...
-                  </span>
-                  <span class="text-[9px] text-indigo-700 bg-white px-1.5 py-0.5 rounded font-mono">Indic TTS</span>
-                </div>
-
-                <!-- Spoken Assistant Response Card -->
-                <div id="response-box" class="w-full bg-blue-50 border border-blue-200 rounded-xl p-3 text-left hidden">
-                  <div class="flex items-center justify-between text-[11px] font-bold text-blue-900 mb-1">
-                    <span id="m-spoken-header">APNA SPOKEN RESPONSE</span>
-                    <button onclick="replayTTS()" class="text-blue-700 hover:text-blue-900 text-[10px] font-bold flex items-center gap-0.5 bg-white px-2 py-0.5 rounded border border-blue-200">
-                      🔊 Replay
-                    </button>
-                  </div>
-                  <p id="spoken-text" class="text-xs font-semibold text-slate-900 leading-relaxed"></p>
-                </div>
-
-                <!-- Bottom Input Dock -->
-                <div class="w-full pt-2 border-t border-gray-100 flex gap-1.5">
-                  <input id="text-input" type="text" placeholder="Type or tap orb to speak..." onkeydown="if(event.key==='Enter') sendUtterance()" class="flex-1 bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                  <button onclick="sendUtterance()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs" id="m-send-btn">Send</button>
-                </div>
               </div>
 
               <!-- ================= 60-SECOND TACTILE CONFIRMATION MODAL (INSIDE PHONE SCREEN) ================= -->
@@ -731,11 +741,11 @@
       document.getElementById('i18n-timeline-ready').innerText = t.timelineReady;
       document.getElementById('i18n-timeline-limit').innerText = t.timelineLimit;
 
-      document.getElementById('m-hero-title').innerText = t.mHeroTitle;
-      document.getElementById('m-hero-sub').innerText = t.mHeroSub;
+      if (document.getElementById('m-hero-title')) document.getElementById('m-hero-title').innerText = t.mHeroTitle;
+      if (document.getElementById('m-hero-sub')) document.getElementById('m-hero-sub').innerText = t.mHeroSub;
       document.getElementById('text-input').placeholder = t.mInputPlaceholder;
       document.getElementById('m-send-btn').innerText = t.mSendBtn;
-      document.getElementById('m-spoken-header').innerText = t.mSpokenHeader;
+      if (document.getElementById('m-spoken-header')) document.getElementById('m-spoken-header').innerText = t.mSpokenHeader;
 
       document.getElementById('m-modal-tag').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span> ${t.mModalTag}`;
       document.getElementById('m-modal-title').innerText = t.mModalTitle;
@@ -884,6 +894,72 @@
       }, 400);
     }
 
+    let chatHistory = [];
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    function addChatMessage(role, text, cart = null) {
+      chatHistory.push({ role, text, cart, timestamp: new Date() });
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('messages-container');
+      const orbSection = document.getElementById('orb-section');
+      const orbWrapper = document.getElementById('ai-orb-wrapper');
+      const heroBox = document.getElementById('m-hero-title-box');
+
+      if (!container || !orbSection || !orbWrapper) return;
+
+      if (chatHistory.length === 0) {
+        container.classList.add('hidden');
+        orbSection.className = 'flex-1 flex flex-col items-center justify-center my-auto transition-all duration-300';
+        orbWrapper.className = 'relative cursor-pointer select-none group w-36 h-36 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-2';
+        if (heroBox) heroBox.classList.remove('hidden');
+        return;
+      }
+
+      // Active Chat State: messages in top 2/3, docked orb in bottom 1/3
+      container.classList.remove('hidden');
+      orbSection.className = 'shrink-0 flex flex-col items-center justify-center pt-1.5 pb-1 border-t border-gray-100 bg-white/70 backdrop-blur-xs transition-all duration-300';
+      orbWrapper.className = 'relative cursor-pointer select-none group w-20 h-20 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 my-0.5';
+      if (heroBox) heroBox.classList.add('hidden');
+
+      container.innerHTML = chatHistory.map((msg) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end animate-fadeIn">
+              <div class="bg-blue-600 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-xs text-xs sm:text-sm font-semibold shadow-xs max-w-[85%] leading-relaxed">
+                ${escapeHtml(msg.text)}
+              </div>
+            </div>
+          `;
+        } else {
+          const escapedSpoken = escapeHtml(msg.text).replace(/'/g, "\\'");
+          return `
+            <div class="flex justify-start animate-fadeIn">
+              <div class="bg-white border border-gray-200/90 shadow-2xs px-3.5 py-2.5 rounded-2xl rounded-tl-xs text-xs sm:text-sm text-slate-800 max-w-[90%] space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 pb-0.5 border-b border-gray-100">
+                  <span class="flex items-center gap-1 text-slate-700">💛 Apna</span>
+                  <button onclick="speakText('${escapedSpoken}')" class="text-blue-600 hover:text-blue-800 font-bold flex items-center gap-0.5">
+                    🔊 Replay
+                  </button>
+                </div>
+                <p class="font-medium text-slate-900 leading-relaxed text-[12px] sm:text-xs">${escapeHtml(msg.text)}</p>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
     function replayTTS() {
       if (lastSpokenText) speakText(lastSpokenText);
     }
@@ -898,6 +974,8 @@
       const utterance = input.value.trim();
       if (!utterance) return;
 
+      input.value = '';
+      addChatMessage('user', utterance);
       setAgentState('thinking');
       const key = 'req_' + Date.now();
 
@@ -916,7 +994,7 @@
           const { spokenResponse, cart, actionRequired } = json.data;
           lastSpokenText = spokenResponse;
 
-          document.getElementById('spoken-text').innerText = spokenResponse;
+          addChatMessage('assistant', spokenResponse, cart);
           speakText(spokenResponse);
 
           if (cart && actionRequired === "CONFIRM_CART") {
