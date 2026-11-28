@@ -498,64 +498,59 @@
               </div>
 
               <!-- ================= 60-SECOND TACTILE CONFIRMATION MODAL (INSIDE PHONE SCREEN) ================= -->
-              <div id="confirmation-modal" onclick="if(event.target===this) closeConfirmationModal('DISMISSED')" class="absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col justify-end p-3 hidden">
-                <div class="bg-white rounded-3xl p-4 shadow-2xl border border-gray-100 space-y-3 max-h-[92%] overflow-y-auto" onclick="event.stopPropagation()">
+              <div id="confirmation-modal" onclick="if(event.target===this) closeConfirmationModal('DISMISSED')" class="absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex flex-col justify-end p-3 transition-opacity duration-300 hidden">
+                <div id="modal-sheet-container" class="flex flex-col items-center space-y-2.5 transform translate-y-full transition-transform duration-300 ease-out w-full" onclick="event.stopPropagation()">
                   
-                  <!-- Modal Header & Countdown -->
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between">
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200" id="m-modal-tag">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>
-                        CONFIRM ORDER · 15-20 MINS
-                      </span>
-                      <div class="flex items-center gap-1 font-mono text-[10px] font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200">
-                        <span>⏱️</span>
-                        <span id="modal-timer">60s</span>
+                  <!-- Orb moves upwards with the modal sheet & stays in listening mode -->
+                  <div id="modal-orb-slot" class="flex flex-col items-center justify-center"></div>
+                  <span id="modal-listening-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/95 text-emerald-800 border border-emerald-200 shadow-md">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    Say "Haan / Kar Do" or "Nahi"
+                  </span>
+
+                  <!-- Minimized Elder-Friendly Confirmation Card -->
+                  <div class="w-full bg-white rounded-3xl p-4 shadow-2xl border border-gray-100 space-y-3">
+                    
+                    <!-- Header & Thick Countdown Bar -->
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between">
+                        <h4 class="text-lg font-black text-slate-900" id="m-modal-title">Confirm Order?</h4>
+                        <div class="flex items-center gap-1 font-mono text-sm font-black text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-xl border border-rose-200">
+                          <span>⏱️</span>
+                          <span id="modal-timer">60s</span>
+                        </div>
+                      </div>
+                      <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                        <div id="modal-timer-bar" class="bg-rose-500 h-full w-full transition-all duration-1000 ease-linear rounded-full"></div>
                       </div>
                     </div>
-                    <div class="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
-                      <div id="modal-timer-bar" class="bg-rose-500 h-full w-full transition-all duration-1000 ease-linear"></div>
-                    </div>
-                  </div>
 
-                  <!-- Heading & Cash Tip -->
-                  <div>
-                    <h4 class="text-base font-extrabold text-slate-900" id="m-modal-title">Confirm this order?</h4>
-                    <p id="modal-cash-tip" class="text-[11px] font-bold text-emerald-800 mt-1 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">
-                      💵 Ma, keep ₹55 cash ready (Delivery in 15 to 20 mins)
+                    <!-- Scrollable Cart Items (Bigger Numbers) -->
+                    <div class="bg-gray-50 rounded-2xl p-3 border border-gray-200/80 space-y-2">
+                      <div id="modal-items-list" class="max-h-36 overflow-y-auto divide-y divide-gray-200/70 pr-1"></div>
+                      <div class="pt-2 border-t border-gray-200 flex items-center justify-between">
+                        <span id="m-modal-total-lbl" class="text-base font-extrabold text-slate-700">Total</span>
+                        <span id="modal-grandtotal" class="text-3xl font-black text-blue-600">₹55</span>
+                      </div>
+                    </div>
+
+                    <!-- Simple Cash Tip -->
+                    <p id="modal-cash-tip" class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200 text-center">
+                      💵 Keep ₹55 cash ready
                     </p>
-                  </div>
 
-                  <!-- Cart Items Details -->
-                  <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-200/80 space-y-2">
-                    <div id="modal-items-list" class="divide-y divide-gray-200/60 text-xs"></div>
-                    <div class="pt-1.5 border-t border-gray-200 space-y-0.5 text-[11px] text-slate-600">
-                      <div class="flex justify-between">
-                        <span id="m-modal-subtotal-lbl">Subtotal</span>
-                        <span id="modal-subtotal" class="font-semibold text-slate-900">₹30</span>
-                      </div>
-                      <div class="flex justify-between">
-                        <span id="m-modal-delivery-lbl">Delivery</span>
-                        <span id="modal-delivery" class="font-semibold text-slate-900">₹25</span>
-                      </div>
-                      <div class="flex justify-between text-sm font-black text-slate-900 pt-1 border-t border-gray-200">
-                        <span id="m-modal-total-lbl">Grand Total</span>
-                        <span id="modal-grandtotal" class="text-blue-600">₹55</span>
-                      </div>
+                    <!-- Big Tactile Action Buttons -->
+                    <div class="space-y-2 pt-0.5">
+                      <button id="modal-confirm-btn" onclick="executeOrderConfirmation()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black rounded-2xl text-base shadow-lg transition flex items-center justify-center gap-2">
+                        <span>✅</span>
+                        <span id="m-modal-confirm-lbl">Yes, Place Order</span>
+                      </button>
+                      <button onclick="closeConfirmationModal('CANCELLED')" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-slate-700 font-bold rounded-xl text-sm transition" id="m-modal-cancel-lbl">
+                        Cancel
+                      </button>
                     </div>
-                  </div>
 
-                  <!-- Tactile Action Buttons -->
-                  <div class="space-y-1.5 pt-0.5">
-                    <button id="modal-confirm-btn" onclick="executeOrderConfirmation()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
-                      <span>✅</span>
-                      <span id="m-modal-confirm-lbl">Yes, Place Order (Say "Kar Do")</span>
-                    </button>
-                    <button onclick="closeConfirmationModal('CANCELLED')" class="w-full py-2 bg-gray-100 hover:bg-gray-200 text-slate-600 font-bold rounded-lg text-[11px] transition" id="m-modal-cancel-lbl">
-                      ❌ Cancel / Rehne Do (Say "Nahi")
-                    </button>
                   </div>
-
                 </div>
               </div>
 
@@ -765,20 +760,20 @@
       document.getElementById('m-send-btn').innerText = t.mSendBtn;
       if (document.getElementById('m-spoken-header')) document.getElementById('m-spoken-header').innerText = t.mSpokenHeader;
 
-      document.getElementById('m-modal-tag').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span> ${t.mModalTag}`;
-      document.getElementById('m-modal-title').innerText = t.mModalTitle;
-      document.getElementById('m-modal-confirm-lbl').innerText = t.mModalConfirm;
-      document.getElementById('m-modal-cancel-lbl').innerText = t.mModalCancel;
-      document.getElementById('m-modal-subtotal-lbl').innerText = t.mModalSubtotal;
-      document.getElementById('m-modal-delivery-lbl').innerText = t.mModalDelivery;
-      document.getElementById('m-modal-total-lbl').innerText = t.mModalTotal;
+      if (document.getElementById('m-modal-tag')) document.getElementById('m-modal-tag').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span> ${t.mModalTag}`;
+      if (document.getElementById('m-modal-title')) document.getElementById('m-modal-title').innerText = t.mModalTitle;
+      if (document.getElementById('m-modal-confirm-lbl')) document.getElementById('m-modal-confirm-lbl').innerText = t.mModalConfirm;
+      if (document.getElementById('m-modal-cancel-lbl')) document.getElementById('m-modal-cancel-lbl').innerText = t.mModalCancel;
+      if (document.getElementById('m-modal-subtotal-lbl')) document.getElementById('m-modal-subtotal-lbl').innerText = t.mModalSubtotal;
+      if (document.getElementById('m-modal-delivery-lbl')) document.getElementById('m-modal-delivery-lbl').innerText = t.mModalDelivery;
+      if (document.getElementById('m-modal-total-lbl')) document.getElementById('m-modal-total-lbl').innerText = t.mModalTotal;
 
       document.getElementById('footer-text').innerText = t.footerText;
 
       if (currentCart) {
         document.getElementById('modal-cash-tip').innerText = currentLang === 'hi'
-          ? `💵 माँ, ₹${currentCart.grandTotal} खुला कैश तैयार रखें (15 से 20 मिनट में डिलीवरी)`
-          : `💵 Ma, keep ₹${currentCart.grandTotal} cash ready (Delivery in 15 to 20 mins)`;
+          ? `💵 माँ, ₹${currentCart.grandTotal} खुला कैश तैयार रखें`
+          : `💵 Keep ₹${currentCart.grandTotal} cash ready`;
       }
 
       setAgentState(agentState);
@@ -945,20 +940,24 @@
           utterance.lang = 'hi-IN';
           utterance.rate = 0.95;
 
+          const onDone = () => {
+            const modalOpen = !document.getElementById('confirmation-modal').classList.contains('hidden');
+            setAgentState(modalOpen ? 'listening' : 'idle');
+          };
+
           utterance.onstart = () => {
             setAgentState('speaking');
           };
-          utterance.onend = () => {
-            setAgentState('idle');
-          };
-          utterance.onerror = () => {
-            setAgentState('idle');
-          };
+          utterance.onend = onDone;
+          utterance.onerror = onDone;
 
           window.speechSynthesis.speak(utterance);
         } else {
           setAgentState('speaking');
-          setTimeout(() => setAgentState('idle'), 3000);
+          setTimeout(() => {
+            const modalOpen = !document.getElementById('confirmation-modal').classList.contains('hidden');
+            setAgentState(modalOpen ? 'listening' : 'idle');
+          }, 3000);
         }
       }, 400);
     }
@@ -1133,8 +1132,7 @@
             currentCart = cart;
             alert('Order exceeds ₹500 limit. Caregiver approval link dispatched to WhatsApp.');
           } else if (!cart) {
-            clearInterval(modalTimerInterval);
-            document.getElementById('confirmation-modal').classList.add('hidden');
+            hideModalSheet();
             currentCart = null;
           }
 
@@ -1150,30 +1148,78 @@
       }
     }
 
+    function restoreOrbToDock() {
+      const orbWrapper = document.getElementById('ai-orb-wrapper');
+      const orbSection = document.getElementById('orb-section');
+      const eq = document.getElementById('equalizer-bars');
+      if (orbWrapper && orbSection && orbWrapper.parentElement !== orbSection) {
+        if (eq) {
+          orbSection.insertBefore(orbWrapper, eq);
+        } else {
+          orbSection.appendChild(orbWrapper);
+        }
+        renderChatMessages();
+      }
+    }
+
+    function hideModalSheet() {
+      clearInterval(modalTimerInterval);
+      const modal = document.getElementById('confirmation-modal');
+      const sheet = document.getElementById('modal-sheet-container');
+      if (sheet) {
+        sheet.classList.add('translate-y-full');
+        sheet.classList.remove('translate-y-0');
+      }
+      restoreOrbToDock();
+      if (modal) modal.classList.add('hidden');
+    }
+
     // Modal Handlers (Inside Phone Screen)
     function openConfirmationModal(cart) {
       currentCart = cart;
       modalTimeLeft = 60;
 
-      document.getElementById('modal-subtotal').innerText = '₹' + cart.subtotal;
-      document.getElementById('modal-delivery').innerText = '₹' + cart.deliveryFee;
       document.getElementById('modal-grandtotal').innerText = '₹' + cart.grandTotal;
       document.getElementById('modal-cash-tip').innerText = currentLang === 'hi'
-        ? `💵 माँ, ₹${cart.grandTotal} खुला कैश तैयार रखें (15 से 20 मिनट में डिलीवरी)`
-        : `💵 Ma, keep ₹${cart.grandTotal} cash ready (Delivery in 15 to 20 mins)`;
+        ? `💵 माँ, ₹${cart.grandTotal} खुला कैश तैयार रखें`
+        : `💵 Keep ₹${cart.grandTotal} cash ready`;
 
       const itemsList = document.getElementById('modal-items-list');
       itemsList.innerHTML = cart.items.map(item => `
-        <div class="flex justify-between items-center py-1.5">
-          <div>
-            <div class="font-bold text-slate-900">${item.name}</div>
-            <div class="text-slate-500 text-[10px]">Qty: ${item.quantity} × ₹${item.unitPrice}</div>
+        <div class="flex justify-between items-center py-2">
+          <div class="pr-2">
+            <div class="text-sm font-bold text-slate-900 leading-snug">${item.name}</div>
+            <div class="text-xs font-semibold text-slate-500">Qty: ${item.quantity} × ₹${item.unitPrice}</div>
           </div>
-          <span class="font-extrabold text-slate-900 text-xs">₹${item.totalPrice}</span>
+          <span class="font-black text-slate-900 text-lg shrink-0">₹${item.totalPrice}</span>
         </div>
       `).join('');
 
-      document.getElementById('confirmation-modal').classList.remove('hidden');
+      // Move Orb to the top of the modal sheet so it transitions upwards with it
+      const orbWrapper = document.getElementById('ai-orb-wrapper');
+      const modalOrbSlot = document.getElementById('modal-orb-slot');
+      if (orbWrapper && modalOrbSlot) {
+        orbWrapper.className = 'relative cursor-pointer select-none group w-24 h-24 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95';
+        modalOrbSlot.appendChild(orbWrapper);
+      }
+
+      const modal = document.getElementById('confirmation-modal');
+      const sheet = document.getElementById('modal-sheet-container');
+      modal.classList.remove('hidden');
+      if (sheet) {
+        requestAnimationFrame(() => {
+          sheet.classList.remove('translate-y-full');
+          sheet.classList.add('translate-y-0');
+        });
+      }
+
+      // Keep orb in listening mode for "haan / thik hai / kar do / nahi"
+      setAgentState('listening');
+      if (recognition && !isListening) {
+        try {
+          recognition.start();
+        } catch (e) {}
+      }
 
       clearInterval(modalTimerInterval);
       document.getElementById('modal-timer').innerText = '60s';
@@ -1193,8 +1239,7 @@
     }
 
     function closeConfirmationModal(reason) {
-      clearInterval(modalTimerInterval);
-      document.getElementById('confirmation-modal').classList.add('hidden');
+      hideModalSheet();
       if (reason === 'CANCELLED') {
         quickTest('Nahi rehne do');
       }
@@ -1204,6 +1249,7 @@
     }
 
     function executeOrderConfirmation() {
+      hideModalSheet();
       quickTest('Haan kar do');
     }
 

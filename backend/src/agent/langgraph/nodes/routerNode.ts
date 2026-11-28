@@ -25,8 +25,8 @@ export async function routerNode(state: ApnaAgentStateType): Promise<Partial<Apn
     };
   }
 
-  // 3. Cancellation ("Nahi rehne do", "Cancel", "Mat karo", "नहीं रहने दो")
-  const cancelRegex = /(nahi\s*rehne|rehne\s*do|rehendo|cancel|mat\s*karo|nahi\s*chahiye|नहीं\s*चाहिए|रहने\s*दो|कैंसिल|मत\s*करो|नहीं)/i;
+  // 3. Cancellation & Deferral ("Nahi", "Rehne do", "Thodi der mein mangana", "Baad mein", "Cancel", "No", "Later")
+  const cancelRegex = /(nahi|nahin|नहीं|rehne\s*do|rehendo|रहने\s*दो|cancel|कैंसिल|mat\s*karo|मत\s*करो|mat\s*manga|मत\s*मंगा|thodi\s*der|थोड़ी\s*देर|baad\s*mein|baad\s*me|बाद\s*में|ruk\s*jao|रुक\s*जाओ|later|not\s*now|\bno\b|nope|don'?t)/i;
   if (cancelRegex.test(text)) {
     return { classifiedIntent: "CANCELLATION" };
   }
@@ -43,8 +43,8 @@ export async function routerNode(state: ApnaAgentStateType): Promise<Partial<Apn
     return { classifiedIntent: "COMMERCE_RESTOCK" };
   }
 
-  // 6. Affirmation / Confirmation ("Haan", "Kar do", "Okay", "Confirm", "हाँ कर दो")
-  const confirmRegex = /(haan|han|हां|हाँ|kar\s*do|kardo|कर\s*दो|करदो|mangwa\s*do|manga\s*do|मंगवा\s*दो|मंगा\s*दो|theek\s*hai|ठीक\s*है|okay|ok|confirm|कन्फर्म|yes)/i;
+  // 6. Affirmation / Confirmation ("Haan", "Hah", "Thik hai", "Kar do", "Yes", "Okay", "Confirm")
+  const confirmRegex = /(haan|han|hah|हां|हाँ|thik\s*hai|theek\s*hai|ठीक\s*है|kar\s*do|kardo|कर\s*दो|करदो|mangwa\s*do|manga\s*do|मंगवा\s*दो|मंगा\s*दो|okay|\bok\b|confirm|कन्फर्म|\byes\b|yeah|yep|sure|go\s*ahead|do\s*it)/i;
   if (confirmRegex.test(text)) {
     // GATE: Only allow confirmation if there is an active cart in PENDING_CONFIRMATION state!
     if (state.activeCart && state.status === "PENDING_CONFIRMATION") {
