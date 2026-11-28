@@ -14,8 +14,8 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/apna-elder-assistant.git
-cd apna-elder-assistant
+git clone https://github.com/urlsandcodes/apna-elder-home-assistant.git
+cd apna-elder-home-assistant
 
 # Start with Docker Compose (Single command)
 docker compose up --build
