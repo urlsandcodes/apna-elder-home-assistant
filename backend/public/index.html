@@ -870,9 +870,10 @@
       }
     }
 
-    // Web Speech API Initialization with fast 650ms silence endpointing
+    // Web Speech API Initialization with elder-friendly 1.5s silence endpointing & echo guard
     let speechSilenceTimer = null;
     let latestTranscript = '';
+    let isSpeakingTTS = false;
 
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -895,6 +896,10 @@
       };
 
       recognition.onstart = () => {
+        if (isSpeakingTTS) {
+          try { recognition.abort(); } catch (e) {}
+          return;
+        }
         isListening = true;
         latestTranscript = '';
         playChime('start');
@@ -902,6 +907,10 @@
       };
 
       recognition.onresult = (event) => {
+        // Echo Guard: Ignore any mic input while TTS is actively speaking
+        if (isSpeakingTTS || (window.speechSynthesis && window.speechSynthesis.speaking)) {
+          return;
+        }
         let combined = '';
         let isFinal = false;
         for (let i = 0; i < event.results.length; i++) {
@@ -915,7 +924,7 @@
           submitVoiceTranscript();
         } else {
           if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
-          speechSilenceTimer = setTimeout(submitVoiceTranscript, 650);
+          speechSilenceTimer = setTimeout(submitVoiceTranscript, 1500);
         }
       };
 
@@ -927,7 +936,7 @@
 
       recognition.onend = () => {
         if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
-        if (latestTranscript.trim()) {
+        if (latestTranscript.trim() && !isSpeakingTTS) {
           submitVoiceTranscript();
         } else {
           stopListening();
@@ -944,6 +953,8 @@
         recognition.stop();
         playChime('end');
       } else {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        isSpeakingTTS = false;
         recognition.start();
       }
     }
@@ -958,10 +969,22 @@
       }
     }
 
-    // Verba-TTS synthesis with snappy ~100ms startup
+    // Verba-TTS synthesis with Half-Duplex Echo Guard
     function speakText(text) {
       const loader = document.getElementById('tts-loader');
       const responseBox = document.getElementById('response-box');
+
+      // Stop mic immediately before speaking to prevent self-hearing loop
+      isSpeakingTTS = true;
+      latestTranscript = '';
+      if (speechSilenceTimer) {
+        clearTimeout(speechSilenceTimer);
+        speechSilenceTimer = null;
+      }
+      if (recognition && isListening) {
+        try { recognition.abort(); } catch (e) {}
+        isListening = false;
+      }
 
       if (loader) loader.classList.remove('hidden');
       if (responseBox) responseBox.classList.add('hidden');
@@ -970,18 +993,32 @@
         if (loader) loader.classList.add('hidden');
         if (responseBox) responseBox.classList.remove('hidden');
 
+        const onDone = () => {
+          isSpeakingTTS = false;
+          const modal = document.getElementById('confirmation-modal');
+          const modalOpen = modal && !modal.classList.contains('hidden');
+          if (modalOpen) {
+            setAgentState('listening');
+            // Wait 300ms for speaker echo to clear before opening mic
+            setTimeout(() => {
+              const stillOpen = modal && !modal.classList.contains('hidden');
+              if (stillOpen && recognition && !isListening && !isSpeakingTTS) {
+                try { recognition.start(); } catch (e) {}
+              }
+            }, 300);
+          } else {
+            setAgentState('idle');
+          }
+        };
+
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = 'hi-IN';
           utterance.rate = 0.95;
 
-          const onDone = () => {
-            const modalOpen = !document.getElementById('confirmation-modal').classList.contains('hidden');
-            setAgentState(modalOpen ? 'listening' : 'idle');
-          };
-
           utterance.onstart = () => {
+            isSpeakingTTS = true;
             setAgentState('speaking');
           };
           utterance.onend = onDone;
@@ -990,10 +1027,7 @@
           window.speechSynthesis.speak(utterance);
         } else {
           setAgentState('speaking');
-          setTimeout(() => {
-            const modalOpen = !document.getElementById('confirmation-modal').classList.contains('hidden');
-            setAgentState(modalOpen ? 'listening' : 'idle');
-          }, 2500);
+          setTimeout(onDone, 2500);
         }
       }, 100);
     }
@@ -1249,13 +1283,7 @@
         });
       }
 
-      // Keep orb in listening mode for "haan / thik hai / kar do / nahi"
-      setAgentState('listening');
-      if (recognition && !isListening) {
-        try {
-          recognition.start();
-        } catch (e) {}
-      }
+      // Mic will automatically enter listening mode right after TTS finishes speaking (echo guard)
 
       clearInterval(modalTimerInterval);
       document.getElementById('modal-timer').innerText = '60s';
